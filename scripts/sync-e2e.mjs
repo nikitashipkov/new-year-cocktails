@@ -1,0 +1,168 @@
+#!/usr/bin/env node
+/**
+ * Интеграционная проверка общей синхронизации на реальном Supabase:
+ * два независимых браузерных контекста, лайк → Realtime → второй браузер,
+ * перенос гостевой сессии при вводе имени, перезагрузка и удаление лайка.
+ *
+ * Требует запущенный preview: `npm run preview -- --port 4174 --bypass-lock`.
+ */
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright-core';
+
+const BASE_URL = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4174/';
+const CHROME =
+  process.env.CHROME_PATH ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+
+await mkdir('qa', { recursive: true });
+
+const browser = await chromium.launch({
+  executablePath: CHROME,
+  headless: true,
+  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+});
+
+const contextA = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'ru-RU' });
+const contextB = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'ru-RU' });
+const pageA = await contextA.newPage();
+const pageB = await contextB.newPage();
+const errors = [];
+for (const [name, page] of [
+  ['A', pageA],
+  ['B', pageB],
+]) {
+  page.on('pageerror', (error) => errors.push(`${name} pageerror: ${error}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`${name} console: ${message.text()}`);
+  });
+}
+
+async function waitOnline(page, timeout = 20_000) {
+  await page.locator('.cloud-pill--online').waitFor({ state: 'visible', timeout });
+}
+
+async function waitCount(page, label, count, timeout = 12_000) {
+  await page.waitForFunction(
+    ({ targetLabel, expected }) => {
+      const button = [...document.querySelectorAll('button.like-button')].find(
+        (element) => element.getAttribute('aria-label') === targetLabel,
+      );
+      if (!button) return false;
+      const value = button.querySelector('.like-button__count')?.textContent ?? null;
+      return expected === 0 ? value === null : value === String(expected);
+    },
+    { targetLabel: label, expected: count },
+    { timeout },
+  );
+}
+
+async function waitForButton(page, label, timeout = 12_000) {
+  await page.waitForFunction(
+    (targetLabel) =>
+      [...document.querySelectorAll('button.like-button')].some(
+        (element) => element.getAttribute('aria-label') === targetLabel,
+      ),
+    label,
+    { timeout },
+  );
+}
+
+async function saveName(page, name) {
+  await page.getByRole('button', { name: /Ввести имя|Профиль: .* Изменить имя/ }).click();
+  const input = page.getByLabel('Ваше имя');
+  await input.waitFor({ state: 'visible' });
+  await input.fill(name);
+  await page.getByRole('button', { name: 'Сохранить имя' }).click();
+  await page.getByRole('button', { name: `Профиль: ${name}. Изменить имя` }).waitFor({
+    state: 'visible',
+  });
+}
+
+async function like(page, label) {
+  const button = page.getByRole('button', { name: label, exact: true });
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+}
+
+const MARGARITA_ADD = 'Поставить лайк коктейлю «Маргарита»';
+const MARGARITA_REMOVE = 'Убрать лайк с коктейля «Маргарита»';
+const TEQUILA_ADD = 'Поставить лайк напитку Текила';
+const TEQUILA_REMOVE = 'Убрать лайк с напитка Текила';
+
+const steps = [];
+const mark = (step) => {
+  steps.push(step);
+  console.log(`✓ ${step}`);
+};
+
+try {
+  await Promise.all([
+    pageA.goto(BASE_URL, { waitUntil: 'domcontentloaded' }),
+    pageB.goto(BASE_URL, { waitUntil: 'domcontentloaded' }),
+  ]);
+  await Promise.all([waitOnline(pageA), waitOnline(pageB)]);
+  mark('Оба браузера подключились к общим лайкам');
+
+  // 1. Гость в браузере A ставит лайк, браузер B получает его по Realtime.
+  await like(pageA, MARGARITA_ADD);
+  await waitCount(pageA, MARGARITA_REMOVE, 1);
+  const startedAt = Date.now();
+  await waitCount(pageB, MARGARITA_ADD, 1);
+  mark(`Realtime: лайк гостя дошёл до второго браузера за ${Date.now() - startedAt} мс`);
+
+  // 2. A вводит имя: гостевая сессия должна перенестись без задвоения счётчика.
+  await saveName(pageA, 'Тест-Аня');
+  await waitOnline(pageA);
+  await waitCount(pageA, MARGARITA_REMOVE, 1);
+  await pageA.waitForTimeout(900);
+  await waitCount(pageB, MARGARITA_ADD, 1);
+  mark('Имя после гостевого лайка: сессия перенесена, счётчик остался 1');
+
+  // 3. B вводит имя и ставит второй лайк → у обоих счётчик 2.
+  await saveName(pageB, 'Тест-Боря');
+  await waitOnline(pageB);
+  await like(pageB, MARGARITA_ADD);
+  await waitCount(pageB, MARGARITA_REMOVE, 2);
+  const secondAt = Date.now();
+  await waitCount(pageA, MARGARITA_REMOVE, 2);
+  mark(`Второй лайк синхронизировался за ${Date.now() - secondAt} мс`);
+
+  // 4. Перезагрузка A: имя, лайк и общий счётчик восстанавливаются из облака.
+  await pageA.reload({ waitUntil: 'domcontentloaded' });
+  await waitOnline(pageA);
+  await pageA.getByRole('button', { name: 'Профиль: Тест-Аня. Изменить имя' }).waitFor();
+  await waitCount(pageA, MARGARITA_REMOVE, 2);
+  mark('После перезагрузки профиль и общий счётчик восстановлены');
+
+  // 5. A убирает лайк → у B остаётся 1.
+  await like(pageA, MARGARITA_REMOVE);
+  await waitCount(pageA, MARGARITA_ADD, 1);
+  await waitCount(pageB, MARGARITA_REMOVE, 1);
+  mark('Удаление лайка синхронизировалось: у второго браузера остался 1 голос');
+
+  // 6. B убирает лайк → счётчик исчезает у обоих.
+  await like(pageB, MARGARITA_REMOVE);
+  await waitCount(pageB, MARGARITA_ADD, 0);
+  await waitCount(pageA, MARGARITA_ADD, 0);
+  mark('После удаления обоих лайков счётчик обнулился в обоих браузерах');
+
+  // 7. Напиток с полки: A лайкает текилу, B видит 1, A убирает — 0.
+  await like(pageA, TEQUILA_ADD);
+  await waitCount(pageA, TEQUILA_REMOVE, 1);
+  await waitCount(pageB, TEQUILA_ADD, 1);
+  await like(pageA, TEQUILA_REMOVE);
+  await waitCount(pageA, TEQUILA_ADD, 0);
+  await waitCount(pageB, TEQUILA_ADD, 0);
+  mark('Лайки на напиток с полки тоже синхронизируются в обе стороны');
+
+  await pageA.screenshot({ path: 'qa/sync-browser-a.png' });
+  await pageB.screenshot({ path: 'qa/sync-browser-b.png' });
+
+  if (errors.length > 0) {
+    throw new Error(`Ошибки в браузере:\n${errors.join('\n')}`);
+  }
+  console.log(JSON.stringify({ ok: true, steps }, null, 2));
+} finally {
+  await contextA.close();
+  await contextB.close();
+  await browser.close();
+}

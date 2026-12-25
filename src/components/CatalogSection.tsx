@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import { PANTRY_RECIPE_COUNT } from '../data/recipes';
 import { SPIRITS } from '../data/spirits';
 import { pluralRu } from '../lib/calculators';
-import type { Profiles, Recipe, SpiritId } from '../types';
+import type { CloudStatus, Profiles, Recipe, SpiritId } from '../types';
 import { RecipeCard } from './RecipeCard';
 
 type SpiritFilter = SpiritId | 'all';
@@ -20,6 +20,9 @@ interface CatalogSectionProps {
   recipes: Recipe[];
   profiles: Profiles;
   activeProfileKey: string;
+  recipeLikeCounts: Map<string, number>;
+  cloudEnabled: boolean;
+  cloudStatus: CloudStatus;
   onToggleRecipe: (id: string) => void;
   onOpenRecipe: (recipe: Recipe) => void;
   onOpenProfile: () => void;
@@ -34,6 +37,9 @@ export function CatalogSection({
   recipes,
   profiles,
   activeProfileKey,
+  recipeLikeCounts,
+  cloudEnabled,
+  cloudStatus,
   onToggleRecipe,
   onOpenRecipe,
   onOpenProfile,
@@ -50,14 +56,6 @@ export function CatalogSection({
     () => new Set(activeProfile?.likedRecipes ?? []),
     [activeProfile?.likedRecipes],
   );
-
-  const likeCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const profile of Object.values(profiles)) {
-      for (const id of profile.likedRecipes) counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-    return counts;
-  }, [profiles]);
 
   const spiritCounts = useMemo(() => {
     const counts: Record<SpiritId, number> = { tequila: 0, gin: 0, jager: 0, vodka: 0 };
@@ -90,7 +88,7 @@ export function CatalogSection({
 
     return [...list].sort((a, b) => {
       if (sortMode === 'likes') {
-        const diff = (likeCounts.get(b.id) ?? 0) - (likeCounts.get(a.id) ?? 0);
+        const diff = (recipeLikeCounts.get(b.id) ?? 0) - (recipeLikeCounts.get(a.id) ?? 0);
         if (diff !== 0) return diff;
       } else if (sortMode === 'pantry') {
         const diff = Number(b.pantryOnly) - Number(a.pantryOnly);
@@ -98,7 +96,7 @@ export function CatalogSection({
       }
       return a.nameRu.localeCompare(b.nameRu, 'ru');
     });
-  }, [onlyLiked, onlyPantry, query, recipes, sortMode, spiritFilter, myLikes, likeCounts]);
+  }, [onlyLiked, onlyPantry, query, recipes, sortMode, spiritFilter, myLikes, recipeLikeCounts]);
 
   const hasActiveFilters =
     query.trim() !== '' || spiritFilter !== 'all' || onlyPantry || onlyLiked || sortMode !== 'pantry';
@@ -106,6 +104,14 @@ export function CatalogSection({
   const mySpiritLikes = activeProfile?.likedSpirits.length ?? 0;
   const myVotesTotal = myRecipeLikes + mySpiritLikes;
   const showVoteStrip = Boolean(myVotesTotal > 0 || (activeProfile && activeProfile.name !== 'Гость'));
+  const syncSuffix =
+    !cloudEnabled
+      ? ''
+      : cloudStatus === 'online'
+        ? ' · видно всем друзьям'
+        : cloudStatus === 'offline'
+          ? ' · отправим, когда появится связь'
+          : ' · синхронизация…';
 
   const resetFilters = () => {
     setQuery('');
@@ -168,8 +174,10 @@ export function CatalogSection({
                 <b>{activeProfile?.name ?? 'Гость'}</b>
                 <span>
                   {myVotesTotal > 0
-                    ? `${myRecipeLikes} ${pluralRu(myRecipeLikes, 'коктейль', 'коктейля', 'коктейлей')} · ${mySpiritLikes} ${pluralRu(mySpiritLikes, 'напиток', 'напитка', 'напитков')} в избранном`
-                    : 'Поставьте лайки — ими можно поделиться'}
+                    ? `${myRecipeLikes} ${pluralRu(myRecipeLikes, 'коктейль', 'коктейля', 'коктейлей')} · ${mySpiritLikes} ${pluralRu(mySpiritLikes, 'напиток', 'напитка', 'напитков')} в избранном${syncSuffix}`
+                    : cloudEnabled
+                      ? 'Поставьте лайк — его увидят все друзья'
+                      : 'Поставьте лайки — ими можно поделиться'}
                 </span>
               </div>
             </div>
@@ -323,7 +331,7 @@ export function CatalogSection({
                 key={recipe.id}
                 recipe={recipe}
                 liked={myLikes.has(recipe.id)}
-                likeCount={likeCounts.get(recipe.id) ?? 0}
+                likeCount={recipeLikeCounts.get(recipe.id) ?? 0}
                 onToggleLike={() => onToggleRecipe(recipe.id)}
                 onOpen={() => onOpenRecipe(recipe)}
               />

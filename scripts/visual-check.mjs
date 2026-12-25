@@ -99,6 +99,7 @@ async function runDesktop() {
 
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.recipe-card');
+  await page.locator('.cloud-pill--online').waitFor({ state: 'visible', timeout: 20_000 });
   await loadAllImages(page);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.waitForTimeout(400);
@@ -136,6 +137,12 @@ async function runDesktop() {
   await page.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }).click();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${OUTPUT_DIR}/desktop-catalog-liked.png` });
+  await page.waitForTimeout(500);
+  await page
+    .getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»', exact: true })
+    .click();
+  await page.locator('.cloud-pill--online').waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(700);
 
   report.desktop = {
     ...(await collectMetrics(page)),
@@ -164,6 +171,7 @@ async function runMobile() {
 
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.recipe-card');
+  await page.locator('.cloud-pill--online').waitFor({ state: 'visible', timeout: 20_000 });
   await loadAllImages(page);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.waitForTimeout(400);

@@ -1,7 +1,7 @@
 {
   "name": "new-year-cocktails",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,11 +9,13 @@
     "preview": "vite preview",
     "test": "vitest run",
     "extract:iba": "node scripts/extract-iba.mjs",
-    "qa:visual": "node scripts/visual-check.mjs"
+    "qa:visual": "node scripts/visual-check.mjs",
+    "sync:e2e": "node scripts/sync-e2e.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/playfair-display": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

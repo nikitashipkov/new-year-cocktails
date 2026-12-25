@@ -101,3 +101,15 @@ export interface Profile {
 }
 
 export type Profiles = Record<string, Profile>;
+
+export type LikeKind = 'recipe' | 'spirit';
+
+export interface CloudLikeRow {
+  userId: string;
+  displayName: string;
+  kind: LikeKind;
+  itemId: string;
+  createdAt?: string;
+}
+
+export type CloudStatus = 'disabled' | 'connecting' | 'syncing' | 'online' | 'offline';

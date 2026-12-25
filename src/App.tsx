@@ -10,7 +10,9 @@ import { SpiritShelf } from './components/SpiritShelf';
 import { ToolsSection } from './components/ToolsSection';
 import { PANTRY_RECIPE_COUNT, RECIPES } from './data/recipes';
 import { SPIRITS } from './data/spirits';
+import { useSharedLikes } from './hooks/useSharedLikes';
 import { calculateAlcohol, calculateIce } from './lib/calculators';
+import { countLikesLocally, countLikesShared } from './lib/likeCounts';
 import {
   GUEST_KEY,
   STORAGE_KEYS,
@@ -62,6 +64,8 @@ export default function App() {
     toastCounter.current += 1;
     setToast({ id: toastCounter.current, message });
   };
+
+  const cloud = useSharedLikes({ profiles, activeKey, setProfiles, notify });
 
   useEffect(() => {
     saveJson(STORAGE_KEYS.profiles, profiles);
@@ -119,65 +123,77 @@ export default function App() {
   const myLikedRecipes = activeProfile?.likedRecipes ?? [];
   const myLikedSpirits = activeProfile?.likedSpirits ?? [];
 
-  const spiritLikes = useMemo(() => {
-    const counts: Record<SpiritId, number> = { tequila: 0, gin: 0, jager: 0, vodka: 0 };
-    for (const profile of Object.values(profiles)) {
-      for (const id of profile.likedSpirits) counts[id] += 1;
-    }
-    return counts;
-  }, [profiles]);
-
+  const localCounts = useMemo(() => countLikesLocally(profiles), [profiles]);
+  const cloudCounts = useMemo(
+    () =>
+      cloud.cloudReady && cloud.activeUserId
+        ? countLikesShared(cloud.rows, cloud.activeUserId, activeProfile)
+        : null,
+    [cloud.cloudReady, cloud.activeUserId, cloud.rows, activeProfile],
+  );
+  const { recipeCounts: recipeLikeCounts, spiritCounts: spiritLikes } =
+    cloudCounts ?? localCounts;
   const selectedLikeCount = selectedRecipe
-    ? Object.values(profiles).filter((profile) =>
-        profile.likedRecipes.includes(selectedRecipe.id),
-      ).length
+    ? (recipeLikeCounts.get(selectedRecipe.id) ?? 0)
     : 0;
 
   const alcohol = calculateAlcohol(party);
   const ice = calculateIce(party);
 
   const toggleRecipeLike = (recipeId: string) => {
-    setProfiles((previous) => {
-      const current =
-        previous[activeKey] ??
-        emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
-      const liked = current.likedRecipes.includes(recipeId);
-      return {
-        ...previous,
-        [activeKey]: {
-          ...current,
-          likedRecipes: liked
-            ? current.likedRecipes.filter((id) => id !== recipeId)
-            : [...current.likedRecipes, recipeId],
-        },
-      };
-    });
+    const current =
+      profiles[activeKey] ??
+      emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
+    const liked = current.likedRecipes.includes(recipeId);
+    const updated: Profile = {
+      ...current,
+      likedRecipes: liked
+        ? current.likedRecipes.filter((id) => id !== recipeId)
+        : [...current.likedRecipes, recipeId],
+    };
+    setProfiles((previous) => ({
+      ...previous,
+      [activeKey]: updated,
+    }));
+    cloud.pushProfile(activeKey, updated);
   };
 
   const toggleSpiritLike = (spiritId: SpiritId) => {
-    setProfiles((previous) => {
-      const current =
-        previous[activeKey] ??
-        emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
-      const liked = current.likedSpirits.includes(spiritId);
-      return {
-        ...previous,
-        [activeKey]: {
-          ...current,
-          likedSpirits: liked
-            ? current.likedSpirits.filter((id) => id !== spiritId)
-            : [...current.likedSpirits, spiritId],
-        },
-      };
-    });
+    const current =
+      profiles[activeKey] ??
+      emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
+    const liked = current.likedSpirits.includes(spiritId);
+    const updated: Profile = {
+      ...current,
+      likedSpirits: liked
+        ? current.likedSpirits.filter((id) => id !== spiritId)
+        : [...current.likedSpirits, spiritId],
+    };
+    setProfiles((previous) => ({
+      ...previous,
+      [activeKey]: updated,
+    }));
+    cloud.pushProfile(activeKey, updated);
   };
 
   const saveProfileName = (rawName: string) => {
     const name = normalizeName(rawName);
     const nextKey = profileKeyForName(name);
     if (nextKey === activeKey) {
+      const nextName = name || 'Гость';
+      const current = profiles[activeKey] ?? emptyProfile(nextName);
+      if (current.name !== nextName) {
+        const updated = { ...current, name: nextName };
+        setProfiles((previous) => ({ ...previous, [activeKey]: updated }));
+        cloud.pushProfile(activeKey, updated);
+      }
       notify(name ? `Привет, ${name}! Имя сохранено.` : 'Продолжаем без имени.');
       return;
+    }
+
+    const existingProfile = profiles[nextKey];
+    if (activeKey === GUEST_KEY && name && !existingProfile) {
+      cloud.transferGuestSession(nextKey);
     }
 
     setProfiles((previous) => {
@@ -245,6 +261,9 @@ export default function App() {
         displayName={displayName}
         hasNamedProfile={hasNamedProfile}
         onOpenProfile={() => setProfileOpen(true)}
+        cloudEnabled={cloud.enabled}
+        cloudStatus={cloud.status}
+        onRetryCloud={cloud.retry}
       />
       <main id="main">
         <Hero
@@ -267,6 +286,9 @@ export default function App() {
           recipes={RECIPES}
           profiles={profiles}
           activeProfileKey={activeKey}
+          recipeLikeCounts={recipeLikeCounts}
+          cloudEnabled={cloud.enabled}
+          cloudStatus={cloud.status}
           onToggleRecipe={toggleRecipeLike}
           onOpenRecipe={setSelectedRecipe}
           onOpenProfile={() => setProfileOpen(true)}
@@ -296,6 +318,7 @@ export default function App() {
         hasNamedProfile={hasNamedProfile}
         onClose={() => setProfileOpen(false)}
         onSave={saveProfileName}
+        syncEnabled={cloud.enabled}
       />
 
       <div className="toast-region" aria-live="polite" aria-atomic="true">
