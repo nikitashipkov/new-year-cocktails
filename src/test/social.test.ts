@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeProfiles, profilesAreEqual } from '../lib/cloud';
+import { mergeProfiles, parseSharedPlan, profilesAreEqual } from '../lib/cloud';
 import { countLikesLocally, countLikesShared } from '../lib/likeCounts';
 import type { CloudLikeRow, Profile, Profiles } from '../types';
 
@@ -34,6 +34,7 @@ describe('Подсчёт общих лайков', () => {
       { userId: 'u-borya', displayName: 'Боря', kind: 'recipe', itemId: 'negroni' },
       { userId: 'u-borya', displayName: 'Боря', kind: 'spirit', itemId: 'gin' },
       { userId: 'u-vera', displayName: 'Вера', kind: 'recipe', itemId: 'negroni' },
+      { userId: 'u-vera', displayName: 'Вера', kind: 'spirit', itemId: 'custom:rum-1' },
       { userId: 'u-vera', displayName: 'Вера', kind: 'spirit', itemId: 'unknown-spirit' },
     ];
     // Аня только что убрала лайк с black-russian и поставила лайк на negroni локально.
@@ -47,13 +48,38 @@ describe('Подсчёт общих лайков', () => {
     expect(counts.recipeCounts.get('black-russian')).toBeUndefined();
     expect(counts.recipeCounts.get('margarita')).toBe(2);
     expect(counts.recipeCounts.get('negroni')).toBe(3);
-    expect(counts.spiritCounts).toEqual({ tequila: 1, gin: 1, jager: 0, vodka: 0 });
+    expect(counts.spiritCounts).toEqual({
+      tequila: 1,
+      gin: 1,
+      jager: 0,
+      vodka: 0,
+      'custom:rum-1': 1,
+    });
   });
 
   it('не падает без активного профиля и без строк', () => {
     const empty = countLikesShared([], 'u-anya', undefined);
     expect(empty.recipeCounts.size).toBe(0);
     expect(empty.spiritCounts).toEqual({ tequila: 0, gin: 0, jager: 0, vodka: 0 });
+  });
+
+  it('учитывает лайки своих бутылок локально и в общем облаке', () => {
+    const local = countLikesLocally({
+      'name:аня': {
+        name: 'Аня',
+        likedRecipes: [],
+        likedSpirits: ['vodka', 'custom:rum-1'],
+      },
+    });
+    expect(local.spiritCounts['custom:rum-1']).toBe(1);
+
+    const shared = countLikesShared(
+      [{ userId: 'u-anya', displayName: 'Аня', kind: 'spirit', itemId: 'custom:rum-1' }],
+      'u-anya',
+      { name: 'Аня', likedRecipes: [], likedSpirits: ['custom:rum-2'] },
+    );
+    expect(shared.spiritCounts['custom:rum-1']).toBeUndefined();
+    expect(shared.spiritCounts['custom:rum-2']).toBe(1);
   });
 });
 
@@ -105,5 +131,34 @@ describe('Слияние облачного и локального профил
       false,
     );
     expect(profilesAreEqual(undefined, base)).toBe(false);
+  });
+});
+
+describe('Общий план вечеринки', () => {
+  it('разбирает сохранённый план, ограничивает значения и чистит приборы', () => {
+    const plan = parseSharedPlan({
+      version: 1,
+      settings: {
+        guests: 10,
+        customSpirits: [
+          { id: 'custom:rum-1', name: 'Ром', bottles: 2, volumeMl: 700, abv: 40 },
+        ],
+      },
+      tools: ['shaker', 'shaker', 42, 'ice'],
+    });
+    expect(plan).not.toBeNull();
+    expect(plan?.settings.guests).toBe(10);
+    expect(plan?.settings.cocktailsPerPerson).toBe(3);
+    expect(plan?.settings.customSpirits).toEqual([
+      { id: 'custom:rum-1', name: 'Ром', bottles: 2, volumeMl: 700, abv: 40 },
+    ]);
+    expect(plan?.tools).toEqual(['shaker', 'ice']);
+  });
+
+  it('возвращает null для пустой или чужой версии плана', () => {
+    expect(parseSharedPlan(null)).toBeNull();
+    expect(parseSharedPlan({})).toBeNull();
+    expect(parseSharedPlan({ version: 2, settings: {} })).toBeNull();
+    expect(parseSharedPlan('мусор')).toBeNull();
   });
 });

@@ -1,5 +1,17 @@
-import { SPIRIT_IDS, createDefaultPartySettings } from '../data/spirits';
-import type { Inventory, PartySettings, Profile, Profiles, SpiritId } from '../types';
+import {
+  SPIRIT_IDS,
+  createCustomSpiritId,
+  createDefaultPartySettings,
+} from '../data/spirits';
+import { isValidSpiritLikeId } from './spiritIds';
+import type {
+  CustomSpirit,
+  Inventory,
+  PartySettings,
+  Profile,
+  Profiles,
+  SpiritId,
+} from '../types';
 
 export const GUEST_KEY = '__guest__';
 export const STORAGE_KEYS = {
@@ -59,7 +71,7 @@ export function loadProfiles(): Profiles {
       : [];
     const likedSpirits = Array.isArray(item.likedSpirits)
       ? item.likedSpirits.filter(
-          (id): id is SpiritId => typeof id === 'string' && (SPIRIT_IDS as string[]).includes(id),
+          (id): id is string => typeof id === 'string' && isValidSpiritLikeId(id),
         )
       : [];
     profiles[key] = {
@@ -115,9 +127,39 @@ function sanitizeInventory(raw: unknown, defaults: Inventory): Inventory {
   return result;
 }
 
-export function loadPartySettings(): PartySettings {
+function sanitizeCustomSpirits(raw: unknown): CustomSpirit[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: CustomSpirit[] = [];
+  for (const item of raw.slice(0, 30)) {
+    if (!item || typeof item !== 'object') continue;
+    const source = item as Partial<CustomSpirit>;
+    const name =
+      typeof source.name === 'string'
+        ? source.name.replace(/\s+/g, ' ').trim().slice(0, 40)
+        : '';
+    if (!name) continue;
+    const id =
+      typeof source.id === 'string' && /^custom:[A-Za-z0-9_-]{1,64}$/.test(source.id)
+        ? source.id
+        : createCustomSpiritId();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    result.push({
+      id,
+      name,
+      bottles: Math.round(clampNumber(source.bottles, 0, 20, 1)),
+      volumeMl: Math.round(clampNumber(source.volumeMl, 50, 2000, 700)),
+      abv: Math.round(clampNumber(source.abv, 1, 80, 40)),
+    });
+  }
+  return result;
+}
+
+export function sanitizePartySettings(rawValue: unknown): PartySettings {
   const defaults = createDefaultPartySettings();
-  const raw = loadJson<Partial<PartySettings>>(STORAGE_KEYS.party, {});
+  const raw =
+    rawValue && typeof rawValue === 'object' ? (rawValue as Partial<PartySettings>) : {};
   if (!raw || typeof raw !== 'object') return defaults;
   const iceStyle =
     raw.iceStyle === 'large' || raw.iceStyle === 'standard' || raw.iceStyle === 'crushed'
@@ -132,7 +174,12 @@ export function loadPartySettings(): PartySettings {
     iceStyle,
     chillBottles: typeof raw.chillBottles === 'boolean' ? raw.chillBottles : defaults.chillBottles,
     inventory: sanitizeInventory(raw.inventory, defaults.inventory),
+    customSpirits: sanitizeCustomSpirits(raw.customSpirits),
   };
+}
+
+export function loadPartySettings(): PartySettings {
+  return sanitizePartySettings(loadJson<unknown>(STORAGE_KEYS.party, {}));
 }
 
 export function loadCheckedTools(): string[] {
@@ -144,7 +191,7 @@ export interface VotePayload {
   v: 1;
   n: string;
   r: string[];
-  s: SpiritId[];
+  s: string[];
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
@@ -183,8 +230,7 @@ export function decodeVote(value: string, validRecipeIds: Set<string>): VotePayl
       ? [
           ...new Set(
             parsed.s.filter(
-              (id): id is SpiritId =>
-                typeof id === 'string' && (SPIRIT_IDS as string[]).includes(id),
+              (id): id is string => typeof id === 'string' && isValidSpiritLikeId(id),
             ),
           ),
         ]

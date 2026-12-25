@@ -4,6 +4,7 @@ import {
   decodeVote,
   encodeVote,
   loadPartySettings,
+  loadProfiles,
   mergeVoteIntoProfiles,
   normalizeName,
   profileKeyForName,
@@ -86,6 +87,17 @@ describe('Профили и голоса', () => {
     expect(merged.profiles['name:аня'].likedSpirits).toEqual(['vodka', 'tequila']);
     expect(profiles['name:аня'].likedRecipes).toEqual(['black-russian']);
   });
+
+  it('принимает лайки добавленных пользователем напитков', () => {
+    saveJson(STORAGE_KEYS.profiles, {
+      'name:аня': {
+        name: 'Аня',
+        likedRecipes: [],
+        likedSpirits: ['vodka', 'custom:rum-1', 'not-a-spirit'],
+      },
+    });
+    expect(loadProfiles()['name:аня'].likedSpirits).toEqual(['vodka', 'custom:rum-1']);
+  });
 });
 
 describe('Сохранённые настройки вечеринки', () => {
@@ -122,5 +134,28 @@ describe('Сохранённые настройки вечеринки', () => {
     expect(settings.chillBottles).toBe(true);
     expect(settings.inventory.tequila).toEqual({ bottles: 20, volumeMl: 2000, abv: 70 });
     expect(settings.inventory.gin).toEqual({ bottles: 0, volumeMl: 100, abv: 1 });
+  });
+
+  it('очищает и ограничивает добавленные пользователем бутылки', () => {
+    saveJson(STORAGE_KEYS.party, {
+      customSpirits: [
+        { id: 'custom:rum-1', name: '  Белый   ром ', bottles: 2, volumeMl: 500, abv: 40 },
+        { id: 'плохой id', name: 'Виски', bottles: 99, volumeMl: 99999, abv: 300 },
+        { id: 'custom:rum-1', name: 'Дубль', bottles: 1, volumeMl: 700, abv: 40 },
+        { id: 'custom:empty', name: '   ', bottles: 1, volumeMl: 700, abv: 40 },
+        null,
+      ],
+    });
+    const custom = loadPartySettings().customSpirits;
+    expect(custom).toHaveLength(2);
+    expect(custom[0]).toEqual({
+      id: 'custom:rum-1',
+      name: 'Белый ром',
+      bottles: 2,
+      volumeMl: 500,
+      abv: 40,
+    });
+    expect(custom[1].id).toMatch(/^custom:/);
+    expect(custom[1]).toMatchObject({ name: 'Виски', bottles: 20, volumeMl: 2000, abv: 80 });
   });
 });

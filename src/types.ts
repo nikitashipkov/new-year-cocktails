@@ -83,6 +83,21 @@ export interface InventoryItem {
 
 export type Inventory = Record<SpiritId, InventoryItem>;
 
+export interface CustomSpirit {
+  id: string;
+  name: string;
+  bottles: number;
+  volumeMl: number;
+  abv: number;
+}
+
+export interface CustomSpiritInput {
+  name: string;
+  bottles: number;
+  volumeMl: number;
+  abv: number;
+}
+
 export type IceStyle = 'large' | 'standard' | 'crushed';
 
 export interface PartySettings {
@@ -92,12 +107,13 @@ export interface PartySettings {
   iceStyle: IceStyle;
   chillBottles: boolean;
   inventory: Inventory;
+  customSpirits: CustomSpirit[];
 }
 
 export interface Profile {
   name: string;
   likedRecipes: string[];
-  likedSpirits: SpiritId[];
+  likedSpirits: string[];
 }
 
 export type Profiles = Record<string, Profile>;

@@ -9,7 +9,8 @@ import { RecipeDialog } from './components/RecipeDialog';
 import { SpiritShelf } from './components/SpiritShelf';
 import { ToolsSection } from './components/ToolsSection';
 import { PANTRY_RECIPE_COUNT, RECIPES } from './data/recipes';
-import { SPIRITS } from './data/spirits';
+import { SPIRITS, createCustomSpiritId } from './data/spirits';
+import { useSharedParty } from './hooks/useSharedParty';
 import { useSharedLikes } from './hooks/useSharedLikes';
 import { calculateAlcohol, calculateIce } from './lib/calculators';
 import { countLikesLocally, countLikesShared } from './lib/likeCounts';
@@ -34,7 +35,7 @@ import type {
   Profile,
   Profiles,
   Recipe,
-  SpiritId,
+  CustomSpiritInput,
 } from './types';
 
 interface ToastState {
@@ -66,6 +67,13 @@ export default function App() {
   };
 
   const cloud = useSharedLikes({ profiles, activeKey, setProfiles, notify });
+  const plan = useSharedParty({
+    party,
+    setParty,
+    checkedTools,
+    setCheckedTools,
+    notify,
+  });
 
   useEffect(() => {
     saveJson(STORAGE_KEYS.profiles, profiles);
@@ -158,7 +166,7 @@ export default function App() {
     cloud.pushProfile(activeKey, updated);
   };
 
-  const toggleSpiritLike = (spiritId: SpiritId) => {
+  const toggleSpiritLike = (spiritId: string) => {
     const current =
       profiles[activeKey] ??
       emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
@@ -174,6 +182,21 @@ export default function App() {
       [activeKey]: updated,
     }));
     cloud.pushProfile(activeKey, updated);
+  };
+
+  const addCustomSpirit = (input: CustomSpiritInput) => {
+    const spirit = {
+      id: createCustomSpiritId(),
+      name: input.name,
+      bottles: input.bottles,
+      volumeMl: input.volumeMl,
+      abv: input.abv,
+    };
+    setParty((previous) => ({
+      ...previous,
+      customSpirits: [...previous.customSpirits, spirit],
+    }));
+    notify(`${input.name} добавлен на полку и в расчёт.`);
   };
 
   const saveProfileName = (rawName: string) => {
@@ -263,13 +286,17 @@ export default function App() {
         onOpenProfile={() => setProfileOpen(true)}
         cloudEnabled={cloud.enabled}
         cloudStatus={cloud.status}
-        onRetryCloud={cloud.retry}
+        planStatus={plan.status}
+        onRetryCloud={() => {
+          cloud.retry();
+          plan.retry();
+        }}
       />
       <main id="main">
         <Hero
           recipeCount={RECIPES.length}
           pantryRecipeCount={PANTRY_RECIPE_COUNT}
-          spiritCount={SPIRITS.length}
+          spiritCount={SPIRITS.length + party.customSpirits.length}
           guests={party.guests}
           cocktailsPerPerson={party.cocktailsPerPerson}
           iceTotalGrams={ice.totalGrams}
@@ -277,10 +304,12 @@ export default function App() {
         />
         <SpiritShelf
           inventory={party.inventory}
+          customSpirits={party.customSpirits}
           recipes={RECIPES}
           likedSpirits={myLikedSpirits}
           spiritLikes={spiritLikes}
           onToggleSpirit={toggleSpiritLike}
+          onAddCustomSpirit={addCustomSpirit}
         />
         <CatalogSection
           recipes={RECIPES}

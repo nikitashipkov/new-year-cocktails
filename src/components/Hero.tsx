@@ -61,7 +61,7 @@ export function Hero({
             <div>
               <dt>{spiritCount}</dt>
               <dd>
-                напитка
+                {pluralRu(spiritCount, 'напиток', 'напитка', 'напитков')}
                 <br />
                 на полке
               </dd>

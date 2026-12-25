@@ -1,5 +1,5 @@
-import { SPIRITS } from '../data/spirits';
-import type { IceStyle, PartySettings, SpiritId } from '../types';
+import { SPIRITS, customSpiritAccent } from '../data/spirits';
+import type { IceStyle, PartySettings } from '../types';
 
 export const ETHANOL_DENSITY = 0.789;
 export const STANDARD_DRINK_GRAMS = 10;
@@ -32,7 +32,7 @@ export const ICE_STYLES: Record<
 };
 
 export interface SpiritShare {
-  id: SpiritId;
+  id: string;
   name: string;
   accent: string;
   totalMl: number;
@@ -65,12 +65,32 @@ export interface AlcoholResult {
 export function calculateAlcohol(settings: PartySettings): AlcoholResult {
   const guests = Math.max(1, settings.guests);
   const basePourMl = Math.max(1, settings.basePourMl);
-  const bottles = SPIRITS.map((spirit) => {
+  const baseBottles = SPIRITS.map((spirit) => {
     const item = settings.inventory[spirit.id];
     const totalMl = Math.max(0, item.bottles) * Math.max(0, item.volumeMl);
     const pureMl = totalMl * (Math.min(100, Math.max(0, item.abv)) / 100);
-    return { spirit, totalMl, pureMl };
+    return {
+      id: spirit.id as string,
+      name: spirit.name,
+      accent: spirit.accent,
+      totalMl,
+      pureMl,
+      bottleCount: Math.max(0, item.bottles),
+    };
   });
+  const customBottles = (settings.customSpirits ?? []).map((item, index) => {
+    const totalMl = Math.max(0, item.bottles) * Math.max(0, item.volumeMl);
+    const pureMl = totalMl * (Math.min(100, Math.max(0, item.abv)) / 100);
+    return {
+      id: item.id,
+      name: item.name,
+      accent: customSpiritAccent(index),
+      totalMl,
+      pureMl,
+      bottleCount: Math.max(0, item.bottles),
+    };
+  });
+  const bottles = [...baseBottles, ...customBottles];
 
   const totalMl = bottles.reduce((sum, item) => sum + item.totalMl, 0);
   const totalPureMl = bottles.reduce((sum, item) => sum + item.pureMl, 0);
@@ -86,10 +106,7 @@ export function calculateAlcohol(settings: PartySettings): AlcoholResult {
   const enough = totalMl + 1e-9 >= plannedTotalBaseMl;
   const surplusMl = Math.max(0, totalMl - plannedTotalBaseMl);
   const deficitMl = Math.max(0, plannedTotalBaseMl - totalMl);
-  const totalBottles = SPIRITS.reduce(
-    (sum, spirit) => sum + Math.max(0, settings.inventory[spirit.id].bottles),
-    0,
-  );
+  const totalBottles = bottles.reduce((sum, item) => sum + item.bottleCount, 0);
 
   return {
     guests,
@@ -109,10 +126,10 @@ export function calculateAlcohol(settings: PartySettings): AlcoholResult {
     surplusMl,
     deficitMl,
     extraBottlesNeeded: deficitMl > 0 ? Math.ceil(deficitMl / 700) : 0,
-    bySpirit: bottles.map(({ spirit, totalMl: spiritTotal, pureMl }) => ({
-      id: spirit.id,
-      name: spirit.name,
-      accent: spirit.accent,
+    bySpirit: bottles.map(({ id, name, accent, totalMl: spiritTotal, pureMl }) => ({
+      id,
+      name,
+      accent,
       totalMl: spiritTotal,
       pureMl,
       perPersonMl: spiritTotal / guests,
@@ -142,10 +159,15 @@ export function calculateIce(settings: PartySettings): IceResult {
   const drinksCount = guests * cocktailsPerPerson;
   const icePerDrinkGrams = ICE_STYLES[settings.iceStyle].gramsPerDrink;
   const cocktailsIceGrams = drinksCount * icePerDrinkGrams;
-  const bottlesCount = SPIRITS.reduce(
-    (sum, spirit) => sum + Math.max(0, settings.inventory[spirit.id].bottles),
-    0,
-  );
+  const bottlesCount =
+    SPIRITS.reduce(
+      (sum, spirit) => sum + Math.max(0, settings.inventory[spirit.id].bottles),
+      0,
+    ) +
+    (settings.customSpirits ?? []).reduce(
+      (sum, item) => sum + Math.max(0, item.bottles),
+      0,
+    );
   const bottleIceGrams = settings.chillBottles ? bottlesCount * BOTTLE_ICE_GRAMS : 0;
   const baseGrams = cocktailsIceGrams + bottleIceGrams;
   const reserveGrams = baseGrams * ICE_RESERVE_RATIO;

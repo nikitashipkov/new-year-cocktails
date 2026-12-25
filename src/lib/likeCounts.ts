@@ -1,11 +1,12 @@
-import type { CloudLikeRow, Profile, Profiles, SpiritId } from '../types';
+import { isValidSpiritLikeId } from './spiritIds';
+import type { CloudLikeRow, Profile, Profiles } from '../types';
 
 export interface LikeCounts {
   recipeCounts: Map<string, number>;
-  spiritCounts: Record<SpiritId, number>;
+  spiritCounts: Record<string, number>;
 }
 
-function emptySpiritCounts(): Record<SpiritId, number> {
+function emptySpiritCounts(): Record<string, number> {
   return { tequila: 0, gin: 0, jager: 0, vodka: 0 };
 }
 
@@ -21,7 +22,7 @@ export function countLikesLocally(profiles: Profiles): LikeCounts {
       recipeCounts.set(id, (recipeCounts.get(id) ?? 0) + 1);
     }
     for (const id of new Set(profile.likedSpirits)) {
-      spiritCounts[id] += 1;
+      if (isValidSpiritLikeId(id)) spiritCounts[id] = (spiritCounts[id] ?? 0) + 1;
     }
   }
   return { recipeCounts, spiritCounts };
@@ -44,8 +45,8 @@ export function countLikesShared(
     if (row.userId === activeUserId) continue;
     if (row.kind === 'recipe') {
       recipeCounts.set(row.itemId, (recipeCounts.get(row.itemId) ?? 0) + 1);
-    } else if (row.itemId in spiritCounts) {
-      spiritCounts[row.itemId as SpiritId] += 1;
+    } else if (isValidSpiritLikeId(row.itemId)) {
+      spiritCounts[row.itemId] = (spiritCounts[row.itemId] ?? 0) + 1;
     }
   }
 
@@ -54,7 +55,7 @@ export function countLikesShared(
       recipeCounts.set(id, (recipeCounts.get(id) ?? 0) + 1);
     }
     for (const id of new Set(activeProfile.likedSpirits)) {
-      spiritCounts[id] += 1;
+      if (isValidSpiritLikeId(id)) spiritCounts[id] = (spiritCounts[id] ?? 0) + 1;
     }
   }
 

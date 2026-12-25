@@ -77,6 +77,31 @@ describe('Калькулятор алкоголя', () => {
     expect(result.coveragePct).toBe(0);
     expect(result.bySpirit.every((item) => item.sharePct === 0)).toBe(true);
   });
+
+  it('включает добавленные пользователем бутылки в алкоголь и лёд', () => {
+    const settings = createDefaultPartySettings();
+    settings.customSpirits = [
+      { id: 'custom:rum-test', name: 'Ром', bottles: 2, volumeMl: 500, abv: 40 },
+    ];
+    const alcohol = calculateAlcohol(settings);
+    expect(alcohol.totalBottles).toBe(7);
+    expect(alcohol.totalMl).toBe(4800);
+    expect(alcohol.totalPureMl).toBeCloseTo(1457 + 400, 6);
+    expect(alcohol.perPersonMl).toBe(800);
+    expect(alcohol.bySpirit).toHaveLength(5);
+    expect(alcohol.bySpirit.at(-1)).toMatchObject({
+      id: 'custom:rum-test',
+      name: 'Ром',
+      totalMl: 1000,
+      perPersonMl: 1000 / 6,
+    });
+
+    const ice = calculateIce(settings);
+    expect(ice.bottlesCount).toBe(7);
+    expect(ice.bottleIceGrams).toBe(4200);
+    expect(ice.totalGrams).toBeCloseTo(2700 + 4200 + 1380, 6);
+    expect(ice.bagsOfTwoKg).toBe(5);
+  });
 });
 
 describe('Калькулятор льда', () => {

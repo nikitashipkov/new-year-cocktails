@@ -6,11 +6,12 @@ import {
   Plus,
   SlidersHorizontal,
   Snowflake,
+  Trash2,
   Wine,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { SPIRITS, createDefaultInventory } from '../data/spirits';
+import { SPIRITS, createDefaultInventory, customSpiritAccent } from '../data/spirits';
 import {
   ICE_STYLES,
   calculateAlcohol,
@@ -161,6 +162,23 @@ export function PartyCalculator({ settings, onChange }: PartyCalculatorProps) {
         ...settings.inventory,
         [id]: { ...settings.inventory[id], ...patch },
       },
+    });
+  };
+
+  const updateCustomSpirit = (
+    id: string,
+    patch: Partial<{ bottles: number; volumeMl: number; abv: number }>,
+  ) => {
+    update({
+      customSpirits: settings.customSpirits.map((item) =>
+        item.id === id ? { ...item, ...patch } : item,
+      ),
+    });
+  };
+
+  const removeCustomSpirit = (id: string) => {
+    update({
+      customSpirits: settings.customSpirits.filter((item) => item.id !== id),
     });
   };
 
@@ -426,6 +444,57 @@ export function PartyCalculator({ settings, onChange }: PartyCalculatorProps) {
                     </div>
                   );
                 })}
+                {settings.customSpirits.length > 0 ? (
+                  <div className="inventory-custom-label">Добавленные вами</div>
+                ) : null}
+                {settings.customSpirits.map((spirit, index) => (
+                  <div className="inventory-row inventory-row--custom" key={spirit.id}>
+                    <span className="inventory-row__name">
+                      <i
+                        style={{ background: customSpiritAccent(index) }}
+                        aria-hidden="true"
+                      />
+                      <span className="inventory-row__label">{spirit.name}</span>
+                      <button
+                        type="button"
+                        className="inventory-row__remove"
+                        onClick={() => removeCustomSpirit(spirit.id)}
+                        aria-label={`Убрать ${spirit.name} с полки`}
+                        title="Убрать с полки"
+                      >
+                        <Trash2 size={13} aria-hidden="true" />
+                      </button>
+                    </span>
+                    <NumericInput
+                      min={0}
+                      max={20}
+                      value={spirit.bottles}
+                      ariaLabel={`${spirit.name}: количество бутылок`}
+                      onCommit={(next) => updateCustomSpirit(spirit.id, { bottles: next })}
+                    />
+                    <NumericInput
+                      min={50}
+                      max={2000}
+                      step={50}
+                      value={spirit.volumeMl}
+                      ariaLabel={`${spirit.name}: объём бутылки в миллилитрах`}
+                      onCommit={(next) => updateCustomSpirit(spirit.id, { volumeMl: next })}
+                    />
+                    <NumericInput
+                      min={1}
+                      max={80}
+                      value={spirit.abv}
+                      ariaLabel={`${spirit.name}: крепость в градусах`}
+                      onCommit={(next) => updateCustomSpirit(spirit.id, { abv: next })}
+                    />
+                  </div>
+                ))}
+                {settings.customSpirits.length === 0 ? (
+                  <p className="inventory-custom-empty">
+                    Нет добавленных бутылок.{' '}
+                    <a href="#shelf">Добавить ещё алкоголь на полке ↑</a>
+                  </p>
+                ) : null}
                 <button
                   type="button"
                   className="text-button"

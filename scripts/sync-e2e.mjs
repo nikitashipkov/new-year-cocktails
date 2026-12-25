@@ -55,6 +55,44 @@ async function waitCount(page, label, count, timeout = 12_000) {
   );
 }
 
+async function waitGuestCount(page, count, timeout = 12_000) {
+  await page.waitForFunction(
+    (expected) => document.getElementById('guests-input')?.value === String(expected),
+    count,
+    { timeout },
+  );
+}
+
+async function waitToolChecked(page, title, checked, timeout = 12_000) {
+  await page.waitForFunction(
+    ({ cardTitle, expected }) => {
+      const card = [...document.querySelectorAll('.tool-card')].find((element) =>
+        [...element.querySelectorAll('.tool-card__head b')].some(
+          (title) => title.textContent?.trim() === cardTitle,
+        ),
+      );
+      const input = card?.querySelector('input[type="checkbox"]');
+      return Boolean(input?.checked) === expected;
+    },
+    { cardTitle: title, expected: checked },
+    { timeout },
+  );
+}
+
+function shakerCard(page) {
+  return page.locator('.tool-card').filter({
+    has: page.locator('.tool-card__head b', { hasText: /^Шейкер$/ }),
+  });
+}
+
+async function waitCalculatorText(page, text, timeout = 12_000) {
+  await page.waitForFunction(
+    (expected) => document.getElementById('calculator')?.textContent?.includes(expected),
+    text,
+    { timeout },
+  );
+}
+
 async function waitForButton(page, label, timeout = 12_000) {
   await page.waitForFunction(
     (targetLabel) =>
@@ -153,6 +191,63 @@ try {
   await waitCount(pageA, TEQUILA_ADD, 0);
   await waitCount(pageB, TEQUILA_ADD, 0);
   mark('Лайки на напиток с полки тоже синхронизируются в обе стороны');
+
+  // 8. Общий план вечеринки: гости, калькуляторы и лёд.
+  await pageA.getByRole('button', { name: 'Увеличить: Гостей' }).click();
+  await waitGuestCount(pageA, 7);
+  const planStartedAt = Date.now();
+  await waitGuestCount(pageB, 7);
+  await waitCalculatorText(pageB, '543 мл');
+  mark(`Расчёт гостей синхронизировался за ${Date.now() - planStartedAt} мс`);
+
+  // 9. Своя бутылка на полке и в расчётах у обоих браузеров.
+  await pageA.getByRole('button', { name: 'Добавить ещё алкоголь' }).click();
+  await pageA.getByLabel('Название').fill('Тестовый ром');
+  await pageA.getByRole('button', { name: 'Добавить на полку' }).click();
+  await pageA
+    .getByRole('button', { name: 'Поставить лайк напитку Тестовый ром', exact: true })
+    .waitFor({ state: 'visible' });
+  await pageB
+    .getByRole('button', { name: 'Поставить лайк напитку Тестовый ром', exact: true })
+    .waitFor({ state: 'visible', timeout: 12_000 });
+  await waitCalculatorText(pageB, '643 мл');
+  await waitCalculatorText(pageB, '8,1 кг');
+  mark('Своя бутылка появилась на полке и в расчётах второго браузера');
+
+  // 10. Лайк на добавленный напиток тоже общий.
+  await like(pageB, 'Поставить лайк напитку Тестовый ром');
+  await waitCount(pageB, 'Убрать лайк с напитка Тестовый ром', 1);
+  await waitCount(pageA, 'Поставить лайк напитку Тестовый ром', 1);
+  mark('Лайк на добавленный алкоголь синхронизируется');
+
+  // 11. Чек-лист приборов общий.
+  await shakerCard(pageA).click();
+  await waitToolChecked(pageA, 'Шейкер', true);
+  await waitToolChecked(pageB, 'Шейкер', true);
+  mark('Отметка прибора «Шейкер» появилась во втором браузере');
+
+  // Убираем тестовые данные из общего плана.
+  await like(pageB, 'Убрать лайк с напитка Тестовый ром');
+  await waitCount(pageB, 'Поставить лайк напитку Тестовый ром', 0);
+  await waitCount(pageA, 'Поставить лайк напитку Тестовый ром', 0);
+  await pageA.getByText('Уточнить бутылки, объём и крепость').click();
+  await pageA.getByRole('button', { name: 'Убрать Тестовый ром с полки' }).click();
+  await pageB.waitForFunction(
+    () =>
+      ![...document.querySelectorAll('button.like-button')].some((button) =>
+        button.getAttribute('aria-label')?.includes('Тестовый ром'),
+      ),
+    null,
+    { timeout: 12_000 },
+  );
+  await pageA.getByRole('button', { name: 'Уменьшить: Гостей' }).click();
+  await waitGuestCount(pageB, 6);
+  await waitCalculatorText(pageB, '633 мл');
+  await shakerCard(pageA).click();
+  await waitToolChecked(pageB, 'Шейкер', false);
+  await waitOnline(pageA);
+  await pageA.waitForTimeout(800);
+  mark('Тестовые изменения плана убраны, значения вернулись к исходным');
 
   await pageA.screenshot({ path: 'qa/sync-browser-a.png' });
   await pageB.screenshot({ path: 'qa/sync-browser-b.png' });

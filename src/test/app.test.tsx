@@ -312,6 +312,66 @@ describe('Калькулятор и приборы', () => {
     expect(nextTools.getByText('0 из 10 под рукой')).toBeInTheDocument();
     expect(nextTools.getByRole('checkbox', { name: /Шейкер/ })).not.toBeChecked();
   });
+
+  it('добавляет свой алкоголь на полку, учитывает его в расчётах и позволяет убрать', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Добавить ещё алкоголь' }));
+    expect(
+      screen.getByRole('heading', { name: 'Что ещё есть из алкоголя?' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Добавить на полку' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Введите название напитка.');
+
+    await user.type(screen.getByLabelText('Название'), 'Ром');
+    expect(screen.getByLabelText('Крепость, %')).toHaveValue(40);
+    await user.click(screen.getByRole('button', { name: 'Добавить на полку' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Поставить лайк напитку Ром' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Ваша полка/ })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Ром добавлен на полку и в расчёт.');
+
+    const calculator = within(document.getElementById('calculator') as HTMLElement);
+    expect(calculator.getByText('750 мл')).toBeInTheDocument();
+    expect(calculator.getByText('290 мл')).toBeInTheDocument();
+    expect(screen.getByText('1,74 л')).toBeInTheDocument();
+    expect(calculator.getByText('7,6 кг')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Поставить лайк напитку Ром' }));
+    expect(
+      screen.getByRole('button', { name: 'Убрать лайк с напитка Ром' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(calculator.getByText('Уточнить бутылки, объём и крепость'));
+    const customVolume = calculator.getByLabelText('Ром: объём бутылки в миллилитрах');
+    await user.clear(customVolume);
+    await user.type(customVolume, '1000');
+    expect(calculator.getByText('800 мл')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(window.localStorage.getItem(STORAGE_KEYS.party)).toContain('Ром');
+    });
+
+    unmount();
+    render(<App />);
+    expect(
+      await screen.findByRole('button', { name: 'Убрать лайк с напитка Ром' }),
+    ).toBeInTheDocument();
+
+    const nextCalculator = within(document.getElementById('calculator') as HTMLElement);
+    expect(nextCalculator.getByText('800 мл')).toBeInTheDocument();
+    await user.click(nextCalculator.getByText('Уточнить бутылки, объём и крепость'));
+    await user.click(nextCalculator.getByRole('button', { name: 'Убрать Ром с полки' }));
+
+    expect(
+      screen.queryByRole('button', { name: /лайк.*напитк.*Ром/i }),
+    ).not.toBeInTheDocument();
+    expect(nextCalculator.getByText('633 мл')).toBeInTheDocument();
+  });
 });
 
 describe('Обмен выбором между друзьями', () => {

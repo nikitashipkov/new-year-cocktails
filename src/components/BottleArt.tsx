@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { SpiritId } from '../types';
 
 const PALETTES: Record<
@@ -70,10 +71,17 @@ const PALETTES: Record<
   },
 };
 
-export function BottleArt({ spiritId }: { spiritId: SpiritId }) {
-  const palette = PALETTES[spiritId];
-  const bodyId = `bottle-body-${spiritId}`;
-  const shineId = `bottle-shine-${spiritId}`;
+interface BottleArtProps {
+  paletteKey: SpiritId;
+  symbol?: string;
+  caption?: string;
+}
+
+export function BottleArt({ paletteKey, symbol, caption }: BottleArtProps) {
+  const palette = PALETTES[paletteKey];
+  const uniqueId = useId().replace(/:/g, '');
+  const bodyId = `bottle-body-${uniqueId}`;
+  const shineId = `bottle-shine-${uniqueId}`;
 
   return (
     <svg
@@ -150,7 +158,7 @@ export function BottleArt({ spiritId }: { spiritId: SpiritId }) {
         fontStyle="italic"
         fontWeight="700"
       >
-        {palette.symbol}
+        {symbol ?? palette.symbol}
       </text>
       <line
         x1="42"
@@ -170,7 +178,7 @@ export function BottleArt({ spiritId }: { spiritId: SpiritId }) {
         fontWeight="700"
         letterSpacing="1.1"
       >
-        {palette.caption}
+        {caption ?? palette.caption}
       </text>
       <path
         d="M80 122c3 4 5 7 5 11a5 5 0 0 1-10 0c0-4 2-7 5-11Z"

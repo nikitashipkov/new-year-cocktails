@@ -14,30 +14,49 @@ interface HeaderProps {
   onOpenProfile: () => void;
   cloudEnabled: boolean;
   cloudStatus: CloudStatus;
+  planStatus: CloudStatus;
   onRetryCloud: () => void;
 }
 
-const CLOUD_LABELS: Record<
-  Exclude<CloudStatus, 'disabled'>,
-  { short: string; long: string }
-> = {
+type CloudBadgeState = 'online' | 'syncing' | 'connecting' | 'offline' | 'partial';
+
+const CLOUD_LABELS: Record<CloudBadgeState, { short: string; long: string }> = {
   online: {
-    short: 'Общие лайки',
-    long: 'Общие лайки синхронизированы со всеми друзьями',
+    short: 'Синхронизировано',
+    long: 'Лайки, расчёт гостей, запас и приборы синхронизированы со всеми друзьями',
   },
   syncing: {
     short: 'Синхронизация…',
-    long: 'Идёт синхронизация общих лайков',
+    long: 'Идёт синхронизация с друзьями',
   },
   connecting: {
     short: 'Подключение…',
-    long: 'Подключение к общим лайкам',
+    long: 'Подключение к общим данным',
   },
   offline: {
     short: 'Нет связи',
     long: 'Нет связи с общими лайками. Нажмите, чтобы повторить',
   },
+  partial: {
+    short: 'План локально',
+    long: 'Лайки общие, а расчёт и приборы пока только на этом устройстве. Нажмите, чтобы повторить',
+  },
 };
+
+function resolveCloudBadge(
+  cloudStatus: CloudStatus,
+  planStatus: CloudStatus,
+): CloudBadgeState {
+  if (cloudStatus === 'offline') return 'offline';
+  if (cloudStatus === 'connecting' || cloudStatus === 'syncing') return cloudStatus;
+  if (cloudStatus === 'online') {
+    if (planStatus === 'offline') return 'partial';
+    if (planStatus === 'connecting') return 'connecting';
+    if (planStatus === 'syncing') return 'syncing';
+    return 'online';
+  }
+  return 'connecting';
+}
 
 export function Header({
   displayName,
@@ -45,16 +64,21 @@ export function Header({
   onOpenProfile,
   cloudEnabled,
   cloudStatus,
+  planStatus,
   onRetryCloud,
 }: HeaderProps) {
   const initial = displayName.trim().charAt(0).toUpperCase() || 'Г';
-  const cloudLabel = cloudStatus === 'disabled' ? null : CLOUD_LABELS[cloudStatus];
+  const badgeState = cloudEnabled ? resolveCloudBadge(cloudStatus, planStatus) : null;
+  const cloudLabel = badgeState ? CLOUD_LABELS[badgeState] : null;
+  const canRetry = badgeState === 'offline' || badgeState === 'partial';
   const cloudIcon =
-    cloudStatus === 'online' ? (
+    badgeState === 'online' ? (
       <CloudCheck size={17} aria-hidden="true" />
-    ) : cloudStatus === 'offline' ? (
+    ) : badgeState === 'offline' ? (
       <CloudOff size={17} aria-hidden="true" />
-    ) : cloudStatus === 'syncing' ? (
+    ) : badgeState === 'partial' ? (
+      <Cloud size={17} aria-hidden="true" />
+    ) : badgeState === 'syncing' ? (
       <RefreshCw size={15} className="cloud-pill__spinner" aria-hidden="true" />
     ) : (
       <Cloud size={17} aria-hidden="true" />
@@ -82,10 +106,10 @@ export function Header({
 
         <div className="header-actions">
           {cloudEnabled && cloudLabel ? (
-            cloudStatus === 'offline' ? (
+            canRetry ? (
               <button
                 type="button"
-                className="cloud-pill cloud-pill--offline"
+                className={`cloud-pill cloud-pill--${badgeState}`}
                 onClick={onRetryCloud}
                 aria-label={cloudLabel.long}
                 title={cloudLabel.long}
@@ -95,7 +119,7 @@ export function Header({
               </button>
             ) : (
               <span
-                className={`cloud-pill cloud-pill--${cloudStatus}`}
+                className={`cloud-pill cloud-pill--${badgeState}`}
                 role="status"
                 aria-label={cloudLabel.long}
                 title={cloudLabel.long}

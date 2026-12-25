@@ -99,6 +99,7 @@ export function createDefaultPartySettings(): PartySettings {
     iceStyle: 'standard',
     chillBottles: true,
     inventory: createDefaultInventory(),
+    customSpirits: [],
   };
 }
 
@@ -107,3 +108,35 @@ export const CATEGORY_RU: Record<string, string> = {
   'Contemporary Classics': 'Contemporary Classics',
   'New Era': 'New Era',
 };
+
+export const CUSTOM_SPIRIT_ACCENTS = ['#e59d73', '#b6a1de', '#e1be73', '#83c8d1'];
+
+export function customSpiritAccent(index: number): string {
+  return CUSTOM_SPIRIT_ACCENTS[index % CUSTOM_SPIRIT_ACCENTS.length];
+}
+
+export function createCustomSpiritId(): string {
+  const uuid =
+    typeof globalThis.crypto?.randomUUID === 'function'
+      ? globalThis.crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return `custom:${uuid}`;
+}
+
+export const CUSTOM_SPIRIT_SUGGESTIONS = [
+  'Ром',
+  'Виски',
+  'Бурбон',
+  'Коньяк',
+  'Красный вермут',
+  'Сухой вермут',
+  'Кампари',
+  'Апероль',
+  'Трипл-сек',
+  'Кофейный ликёр',
+  'Малиновый ликёр',
+  'Шампанское',
+  'Просекко',
+  'Абсент',
+  'Мараскино',
+];

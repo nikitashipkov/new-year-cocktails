@@ -2,13 +2,13 @@ import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CLOUD_ANON_KEY, CLOUD_ENABLED, CLOUD_URL } from '../config/cloud';
 import { RECIPES } from '../data/recipes';
-import { SPIRIT_IDS } from '../data/spirits';
-import type { CloudLikeRow, LikeKind, Profile, SpiritId } from '../types';
+import { sanitizePartySettings } from './storage';
+import { isValidSpiritLikeId } from './spiritIds';
+import type { CloudLikeRow, LikeKind, PartySettings, Profile } from '../types';
 
 const AUTH_PREFIX = 'ny-cocktails:cloud-auth:';
 const DIRTY_PREFIX = 'ny-cocktails:cloud-dirty:';
 const RECIPE_IDS = new Set(RECIPES.map((recipe) => recipe.id));
-const SPIRIT_ID_SET = new Set<string>(SPIRIT_IDS);
 const KIND_ORDER: LikeKind[] = ['recipe', 'spirit'];
 
 type CloudRowFromDb = {
@@ -143,7 +143,7 @@ function profileItems(profile: Profile): Array<{ kind: LikeKind; itemId: string 
     if (RECIPE_IDS.has(id)) items.push({ kind: 'recipe', itemId: id });
   }
   for (const id of new Set(profile.likedSpirits)) {
-    if (SPIRIT_ID_SET.has(id)) items.push({ kind: 'spirit', itemId: id });
+    if (isValidSpiritLikeId(id)) items.push({ kind: 'spirit', itemId: id });
   }
   return items;
 }
@@ -240,7 +240,7 @@ export async function syncProfileWithCloud(
     profile.likedRecipes.filter((id) => RECIPE_IDS.has(id)),
   );
   const spirits = new Set(
-    profile.likedSpirits.filter((id) => SPIRIT_ID_SET.has(id)),
+    profile.likedSpirits.filter((id) => isValidSpiritLikeId(id)),
   );
 
   let cloudName: string | null = null;
@@ -248,8 +248,8 @@ export async function syncProfileWithCloud(
     for (const row of existingRows) {
       if (row.displayName && row.displayName !== 'Гость') cloudName = row.displayName;
       if (row.kind === 'recipe' && RECIPE_IDS.has(row.itemId)) recipes.add(row.itemId);
-      if (row.kind === 'spirit' && SPIRIT_ID_SET.has(row.itemId)) {
-        spirits.add(row.itemId as SpiritId);
+      if (row.kind === 'spirit' && isValidSpiritLikeId(row.itemId)) {
+        spirits.add(row.itemId);
       }
     }
   }
@@ -334,6 +334,75 @@ export function subscribeToLikes(onChange: () => void): () => void {
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'likes' },
+      () => onChange(),
+    )
+    .subscribe();
+  return () => {
+    void client.removeChannel(channel);
+  };
+}
+
+export interface SharedPlan {
+  version: 1;
+  settings: PartySettings;
+  tools: string[];
+}
+
+export function parseSharedPlan(value: unknown): SharedPlan | null {
+  if (!value || typeof value !== 'object') return null;
+  const source = value as Partial<SharedPlan>;
+  if (source.version !== 1) return null;
+  const tools = Array.isArray(source.tools)
+    ? [...new Set(source.tools.filter((id): id is string => typeof id === 'string'))].slice(0, 50)
+    : [];
+  return {
+    version: 1,
+    settings: sanitizePartySettings(source.settings),
+    tools,
+  };
+}
+
+export async function fetchSharedPlan(): Promise<SharedPlan | null> {
+  const { data, error } = await getReadClient()
+    .from('party_state')
+    .select('data')
+    .eq('id', 'default')
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || typeof data !== 'object' || !('data' in data)) return null;
+  return parseSharedPlan((data as { data?: unknown }).data);
+}
+
+export async function saveSharedPlan(
+  session: CloudSession,
+  plan: SharedPlan,
+): Promise<void> {
+  const { error } = await session.client.from('party_state').upsert(
+    {
+      id: 'default',
+      data: plan,
+      updated_at: new Date().toISOString(),
+      updated_by: session.userId,
+    },
+    { onConflict: 'id' },
+  );
+  if (error) throw error;
+}
+
+export function subscribeToSharedPlan(onChange: () => void): () => void {
+  if (!CLOUD_ENABLED) return () => undefined;
+  channelCounter += 1;
+  const client = getReadClient();
+  const channel = client
+    .channel(`ny-shared-plan-${channelCounter}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'party_state',
+        filter: 'id=eq.default',
+      },
       () => onChange(),
     )
     .subscribe();
