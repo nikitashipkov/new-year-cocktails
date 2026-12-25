@@ -3769,6 +3769,12 @@ dialog::backdrop {
   font-size: 9.5px;
 }
 
+.recipe-modal__source .recipe-modal__author-note {
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
 .profile-modal {
   position: fixed;
   inset: 0;

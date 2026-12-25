@@ -31,7 +31,7 @@ export function RecipeCard({
   return (
     <article className={`recipe-card${liked ? ' is-liked' : ''}`}>
       <div className="recipe-card__media">
-        {!imageFailed ? (
+        {recipe.image && !imageFailed ? (
           <img
             src={recipe.image}
             alt={`Коктейль ${recipe.nameRu}`}

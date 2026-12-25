@@ -1,14 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CLOUD_ANON_KEY, CLOUD_ENABLED, CLOUD_URL } from '../config/cloud';
-import { RECIPES } from '../data/recipes';
+import { ALL_RECIPES } from '../data/recipes';
 import { sanitizePartySettings } from './storage';
 import { isValidSpiritLikeId } from './spiritIds';
 import type { CloudLikeRow, LikeKind, PartySettings, Profile } from '../types';
 
 const AUTH_PREFIX = 'ny-cocktails:cloud-auth:';
 const DIRTY_PREFIX = 'ny-cocktails:cloud-dirty:';
-const RECIPE_IDS = new Set(RECIPES.map((recipe) => recipe.id));
+const RECIPE_IDS = new Set(ALL_RECIPES.map((recipe) => recipe.id));
 const KIND_ORDER: LikeKind[] = ['recipe', 'spirit'];
 
 type CloudRowFromDb = {

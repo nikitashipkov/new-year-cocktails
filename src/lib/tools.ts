@@ -12,7 +12,8 @@ export type ToolIcon =
   | 'muddler'
   | 'ice'
   | 'knife'
-  | 'bucket';
+  | 'bucket'
+  | 'blender';
 
 export interface ToolItem {
   id: string;
@@ -59,6 +60,9 @@ export function buildTools(recipes: Recipe[]): { tools: ToolItem[]; glasses: Gla
   ).length;
   const muddlerIds = new Set(['gin-basil-smash', 'south-side']);
   const muddlerCount = recipes.filter((recipe) => muddlerIds.has(recipe.id)).length;
+  const blenderCount = recipes.filter((recipe) =>
+    recipe.methodRu.some((step) => /блендер|миксер/i.test(step)),
+  ).length;
 
   const tools: ToolItem[] = [
     {
@@ -142,6 +146,17 @@ export function buildTools(recipes: Recipe[]): { tools: ToolItem[]; glasses: Gla
       icon: 'bucket',
     },
   ];
+
+  if (blenderCount > 0) {
+    tools.splice(7, 0, {
+      id: 'blender',
+      title: 'Блендер',
+      description: 'Для тропических коктейлей с дроблёным льдом: пина колады, зомби и тики-миксов.',
+      count: blenderCount,
+      usageLabel: countLabel(blenderCount),
+      icon: 'blender',
+    });
+  }
 
   const glassCounts = new Map<GlassKey, number>();
   for (const recipe of recipes) {

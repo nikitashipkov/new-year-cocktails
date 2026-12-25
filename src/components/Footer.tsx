@@ -41,8 +41,10 @@ export function Footer() {
               <a href={IBA_SOURCE} target="_blank" rel="noopener noreferrer">
                 IBA World
               </a>
-              . Проверено {IBA_TOTAL_ON_SITE} рецептов, в подборку попали 44. У каждого коктейля
-              есть ссылка на первоисточник; фотографии принадлежат IBA World.
+              . В базе — все {IBA_TOTAL_ON_SITE} рецепта IBA: 44 открыты с исходной полки, ещё 58
+              откроются, когда добавите нужный алкоголь. У каждого коктейля есть ссылка на
+              первоисточник; фотографии принадлежат IBA World. Три рецепта с Ягермейстером —
+              авторские, вне IBA.
             </p>
             <p className="footer-meta">Срез каталога: {IBA_EXTRACTED_AT}</p>
           </div>

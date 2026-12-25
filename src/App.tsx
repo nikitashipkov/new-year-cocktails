@@ -8,7 +8,14 @@ import { ProfileDialog } from './components/ProfileDialog';
 import { RecipeDialog } from './components/RecipeDialog';
 import { SpiritShelf } from './components/SpiritShelf';
 import { ToolsSection } from './components/ToolsSection';
-import { PANTRY_RECIPE_COUNT, RECIPES } from './data/recipes';
+import {
+  ALL_RECIPE_IDS,
+  AUTHOR_RECIPES,
+  EXTRA_IBA_RECIPES,
+  IBA_CURATED_RECIPES,
+  RECIPES,
+  getAvailableRecipes,
+} from './data/recipes';
 import { SPIRITS, createCustomSpiritId } from './data/spirits';
 import { useSharedParty } from './hooks/useSharedParty';
 import { useSharedLikes } from './hooks/useSharedLikes';
@@ -42,9 +49,6 @@ interface ToastState {
   id: number;
   message: string;
 }
-
-const TOOL_DATA = buildTools(RECIPES);
-const RECIPE_IDS = new Set(RECIPES.map((recipe) => recipe.id));
 
 function emptyProfile(name: string): Profile {
   return { name, likedRecipes: [], likedSpirits: [] };
@@ -109,7 +113,7 @@ export default function App() {
     const hash = window.location.hash;
     if (!hash.startsWith('#vote=')) return;
     const encoded = hash.slice('#vote='.length);
-    const vote = decodeVote(encoded, RECIPE_IDS);
+    const vote = decodeVote(encoded, ALL_RECIPE_IDS);
     if (!vote) {
       notify('Ссылка с выбором повреждена. Попросите друга скопировать её ещё раз.');
     } else {
@@ -144,6 +148,16 @@ export default function App() {
   const selectedLikeCount = selectedRecipe
     ? (recipeLikeCounts.get(selectedRecipe.id) ?? 0)
     : 0;
+
+  const availableRecipes = useMemo(
+    () => getAvailableRecipes(party.customSpirits),
+    [party.customSpirits],
+  );
+  const pantryAvailableCount = useMemo(
+    () => availableRecipes.filter((recipe) => recipe.pantryOnly).length,
+    [availableRecipes],
+  );
+  const toolData = useMemo(() => buildTools(availableRecipes), [availableRecipes]);
 
   const alcohol = calculateAlcohol(party);
   const ice = calculateIce(party);
@@ -294,8 +308,11 @@ export default function App() {
       />
       <main id="main">
         <Hero
-          recipeCount={RECIPES.length}
-          pantryRecipeCount={PANTRY_RECIPE_COUNT}
+          recipeCount={availableRecipes.length}
+          ibaCatalogCount={IBA_CURATED_RECIPES.length + EXTRA_IBA_RECIPES.length}
+          authorCount={AUTHOR_RECIPES.length}
+          extraUnlockedCount={availableRecipes.length - RECIPES.length}
+          pantryRecipeCount={pantryAvailableCount}
           spiritCount={SPIRITS.length + party.customSpirits.length}
           guests={party.guests}
           cocktailsPerPerson={party.cocktailsPerPerson}
@@ -305,14 +322,14 @@ export default function App() {
         <SpiritShelf
           inventory={party.inventory}
           customSpirits={party.customSpirits}
-          recipes={RECIPES}
+          recipes={availableRecipes}
           likedSpirits={myLikedSpirits}
           spiritLikes={spiritLikes}
           onToggleSpirit={toggleSpiritLike}
           onAddCustomSpirit={addCustomSpirit}
         />
         <CatalogSection
-          recipes={RECIPES}
+          recipes={availableRecipes}
           profiles={profiles}
           activeProfileKey={activeKey}
           recipeLikeCounts={recipeLikeCounts}
@@ -325,8 +342,8 @@ export default function App() {
         />
         <PartyCalculator settings={party} onChange={setParty} />
         <ToolsSection
-          tools={TOOL_DATA.tools}
-          glasses={TOOL_DATA.glasses}
+          tools={toolData.tools}
+          glasses={toolData.glasses}
           checked={checkedTools}
           onToggle={toggleTool}
           onReset={() => setCheckedTools([])}

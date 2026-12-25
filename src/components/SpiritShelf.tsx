@@ -286,9 +286,18 @@ export function SpiritShelf({
           {SPIRITS.map((spirit, index) => {
             const item = inventory[spirit.id];
             const bottleTotalMl = item.bottles * item.volumeMl;
-            const recipeCount = recipes.filter((recipe) =>
-              recipe.matchedSpirits.includes(spirit.id),
+            const ibaRecipeCount = recipes.filter(
+              (recipe) =>
+                recipe.sourceType === 'iba' && recipe.matchedSpirits.includes(spirit.id),
             ).length;
+            const authorRecipeCount = recipes.filter(
+              (recipe) =>
+                recipe.sourceType === 'author' && recipe.matchedSpirits.includes(spirit.id),
+            ).length;
+            const recipeSummary =
+              authorRecipeCount > 0
+                ? `${authorRecipeCount} ${pluralRu(authorRecipeCount, 'авторский рецепт', 'авторских рецепта', 'авторских рецептов')}`
+                : `${ibaRecipeCount} ${pluralRu(ibaRecipeCount, 'рецепт', 'рецепта', 'рецептов')} IBA`;
             const liked = likedSpirits.includes(spirit.id);
             const likeCount = spiritLikes[spirit.id] ?? 0;
 
@@ -318,9 +327,7 @@ export function SpiritShelf({
                 <div className="spirit-card__footer">
                   <span className="spirit-card__recipes">
                     <Check size={14} strokeWidth={2.4} aria-hidden="true" />
-                    {recipeCount > 0
-                      ? `${recipeCount} ${pluralRu(recipeCount, 'рецепт', 'рецепта', 'рецептов')} IBA`
-                      : '0 рецептов IBA'}
+                    {recipeSummary}
                   </span>
                   <LikeButton
                     active={liked}
@@ -397,9 +404,10 @@ export function SpiritShelf({
         </div>
 
         <p className="shelf-footnote">
-          <b>Честно про Ягермейстер:</b> в официальном каталоге IBA действительно нет коктейлей с
-          ним — проверено по всем 102 рецептам. На сайте он остаётся в полке и в расчётах: пьётся
-          шотом или с тоником и льдом. Свои бутылки тоже сразу попадают в общий план и лайки.
+          <b>Честно про Ягермейстер:</b> в официальном каталоге IBA нет коктейлей с ним, зато мы
+          добавили 3 авторских рецепта. В базе сайта — все 102 рецепта IBA: добавьте новый алкоголь
+          на полку, и подходящие коктейли откроются в карте. Свои бутылки сразу попадают в общий
+          план, расчёты и лайки.
         </p>
       </div>
     </section>

@@ -3,6 +3,9 @@ import { formatMl, formatWeight, pluralRu } from '../lib/calculators';
 
 interface HeroProps {
   recipeCount: number;
+  ibaCatalogCount: number;
+  authorCount: number;
+  extraUnlockedCount: number;
   pantryRecipeCount: number;
   spiritCount: number;
   guests: number;
@@ -13,6 +16,9 @@ interface HeroProps {
 
 export function Hero({
   recipeCount,
+  ibaCatalogCount,
+  authorCount,
+  extraUnlockedCount,
   pantryRecipeCount,
   spiritCount,
   guests,
@@ -20,6 +26,11 @@ export function Hero({
   iceTotalGrams,
   perPersonMl,
 }: HeroProps) {
+  const curatedIbaCount = Math.max(0, recipeCount - extraUnlockedCount - authorCount);
+  const extraText =
+    extraUnlockedCount > 0
+      ? ` и ещё ${extraUnlockedCount} ${pluralRu(extraUnlockedCount, 'рецепт', 'рецепта', 'рецептов')} из полного каталога`
+      : '';
   return (
     <section className="hero" id="top">
       <div className="hero__glow hero__glow--one" aria-hidden="true" />
@@ -36,9 +47,11 @@ export function Hero({
             <em>со вкусом</em>
           </h1>
           <p className="hero__lead">
-            {recipeCount} {pluralRu(recipeCount, 'коктейль', 'коктейля', 'коктейлей')} IBA из
-            того, что уже стоит на полке. Осталось выбрать свой, добавить лёд и не забыть про
-            друзей.
+            {recipeCount} {pluralRu(recipeCount, 'коктейль', 'коктейля', 'коктейлей')} в
+            подборке: {curatedIbaCount}{' '}
+            {pluralRu(curatedIbaCount, 'рецепт', 'рецепта', 'рецептов')} IBA с вашей полки,{' '}
+            {authorCount} авторских с Ягером{extraText}. В запасе — все {ibaCatalogCount} рецепта
+            IBA: добавьте новый алкоголь, и подходящие коктейли откроются сами.
           </p>
           <div className="hero__actions">
             <a className="button button--gold" href="#catalog">
@@ -51,11 +64,11 @@ export function Hero({
           </div>
           <dl className="hero__stats" aria-label="Коротко о подборке">
             <div>
-              <dt>{recipeCount}</dt>
+              <dt>{ibaCatalogCount}</dt>
               <dd>
                 рецепта
                 <br />
-                IBA
+                IBA в базе
               </dd>
             </div>
             <div>

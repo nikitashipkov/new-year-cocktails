@@ -9,7 +9,9 @@ export type GlassKey =
   | 'collins'
   | 'mule'
   | 'tumbler'
-  | 'hurricane';
+  | 'hurricane'
+  | 'julep'
+  | 'wine';
 
 export interface RawRecipe {
   id: string;
@@ -47,6 +49,8 @@ export interface RecipeMeta {
 }
 
 export interface Recipe extends Omit<RawRecipe, 'method' | 'garnish'> {
+  sourceType: 'iba' | 'author';
+  requiredAlcoholKeys: string[];
   nameRu: string;
   description: string;
   tags: string[];

@@ -210,6 +210,9 @@ try {
   await pageB
     .getByRole('button', { name: 'Поставить лайк напитку Тестовый ром', exact: true })
     .waitFor({ state: 'visible', timeout: 12_000 });
+  await pageB
+    .getByRole('button', { name: 'Открыть рецепт «Дайкири»', exact: true })
+    .waitFor({ state: 'visible', timeout: 12_000 });
   await waitCalculatorText(pageB, '643 мл');
   await waitCalculatorText(pageB, '8,1 кг');
   mark('Своя бутылка появилась на полке и в расчётах второго браузера');
@@ -240,6 +243,9 @@ try {
     null,
     { timeout: 12_000 },
   );
+  await pageB
+    .getByRole('button', { name: 'Открыть рецепт «Дайкири»', exact: true })
+    .waitFor({ state: 'detached', timeout: 12_000 });
   await pageA.getByRole('button', { name: 'Уменьшить: Гостей' }).click();
   await waitGuestCount(pageB, 6);
   await waitCalculatorText(pageB, '633 мл');

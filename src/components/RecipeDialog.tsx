@@ -58,7 +58,7 @@ export function RecipeDialog({
       {recipe ? (
         <div className="recipe-modal__layout">
           <div className="recipe-modal__visual">
-            {!imageFailed ? (
+            {recipe.image && !imageFailed ? (
               <img
                 src={recipe.image}
                 alt={`Коктейль ${recipe.nameRu}`}
@@ -72,7 +72,9 @@ export function RecipeDialog({
               </div>
             )}
             <div className="recipe-modal__visual-shade" aria-hidden="true" />
-            <span className="recipe-modal__category">{recipe.category} · IBA</span>
+            <span className="recipe-modal__category">
+              {recipe.sourceType === 'iba' ? `${recipe.category} · IBA` : recipe.category}
+            </span>
             <div className="recipe-modal__spirits">
               {recipe.matchedSpirits.map((id) => (
                 <span
@@ -199,11 +201,22 @@ export function RecipeDialog({
             )}
 
             <div className="recipe-modal__source">
-              <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer">
-                Открыть оригинал на IBA World
-                <ExternalLink size={14} aria-hidden="true" />
-              </a>
-              <span>Рецепт и фото: IBA World</span>
+              {recipe.sourceType === 'iba' && recipe.sourceUrl ? (
+                <>
+                  <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    Открыть оригинал на IBA World
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                  <span>Рецепт и фото: IBA World</span>
+                </>
+              ) : (
+                <>
+                  <span className="recipe-modal__author-note">
+                    Авторский рецепт проекта · вне каталога IBA
+                  </span>
+                  <span>Подача: «Полка»</span>
+                </>
+              )}
             </div>
           </div>
         </div>

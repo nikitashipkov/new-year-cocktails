@@ -19,6 +19,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://iba-world.com';
 const LISTING_PATH = '/cocktails/all-cocktails/';
 const OUTPUT = resolve(ROOT, 'src/data/iba-recipes.json');
+const ALL_OUTPUT = resolve(ROOT, 'src/data/iba-all-recipes.json');
 const USER_AGENT =
   'NewYearCocktailsRecipeIndex/1.0 (personal New Year party guide; recipe source: iba-world.com)';
 
@@ -238,6 +239,9 @@ async function main() {
     )
     .map(({ matchedSpirits, ...recipe }) => ({ ...recipe, matchedSpirits }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const allRecipes = parsed
+    .filter((recipe) => recipe.ingredients.length > 0 && recipe.method.length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
   const payload = {
     source: 'https://iba-world.com/cocktails/all-cocktails/',
@@ -251,7 +255,21 @@ async function main() {
 
   await mkdir(dirname(OUTPUT), { recursive: true });
   await writeFile(OUTPUT, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  await writeFile(
+    ALL_OUTPUT,
+    `${JSON.stringify(
+      {
+        ...payload,
+        matchedCount: matching.length,
+        recipes: allRecipes,
+      },
+      null,
+      2,
+    )}\n`,
+    'utf8',
+  );
   console.log(`Готово: ${matching.length} из ${parsed.length} рецептов → ${OUTPUT}`);
+  console.log(`Полный каталог: ${allRecipes.length} рецептов → ${ALL_OUTPUT}`);
   const counts = Object.fromEntries(
     SPIRITS.map((spirit) => [
       spirit.id,

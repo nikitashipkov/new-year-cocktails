@@ -1,4 +1,5 @@
 import {
+  Blend,
   Check,
   Citrus,
   Filter,
@@ -19,6 +20,7 @@ import { pluralRu } from '../lib/calculators';
 import type { GlassCount, ToolIcon, ToolItem } from '../lib/tools';
 
 const TOOL_ICONS: Record<ToolIcon, LucideIcon> = {
+  blender: Blend,
   jigger: Ruler,
   shaker: Waves,
   mixing: GlassWater,

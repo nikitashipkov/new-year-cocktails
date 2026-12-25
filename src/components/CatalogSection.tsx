@@ -7,7 +7,6 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { PANTRY_RECIPE_COUNT } from '../data/recipes';
 import { SPIRITS } from '../data/spirits';
 import { pluralRu } from '../lib/calculators';
 import type { CloudStatus, Profiles, Recipe, SpiritId } from '../types';
@@ -52,6 +51,18 @@ export function CatalogSection({
   const [sortMode, setSortMode] = useState<SortMode>('pantry');
 
   const activeProfile = profiles[activeProfileKey];
+  const ibaCount = useMemo(
+    () => recipes.filter((recipe) => recipe.sourceType === 'iba').length,
+    [recipes],
+  );
+  const authorCount = useMemo(
+    () => recipes.filter((recipe) => recipe.sourceType === 'author').length,
+    [recipes],
+  );
+  const pantryCount = useMemo(
+    () => recipes.filter((recipe) => recipe.pantryOnly).length,
+    [recipes],
+  );
   const myLikes = useMemo(
     () => new Set(activeProfile?.likedRecipes ?? []),
     [activeProfile?.likedRecipes],
@@ -122,12 +133,6 @@ export function CatalogSection({
   };
 
   const emptyCopy = (() => {
-    if (spiritFilter === 'jager' && !onlyLiked) {
-      return {
-        title: 'С Ягермейстером у IBA пока никак',
-        text: 'В официальном каталоге IBA нет ни одного коктейля с ним — мы проверили все 102 рецепта. Зато текила, джин и водка дают 44 варианта.',
-      };
-    }
     if (onlyLiked) {
       return {
         title: 'В избранном пока пусто',
@@ -153,14 +158,15 @@ export function CatalogSection({
               Что <em>смешиваем?</em>
             </h2>
             <p>
-              {recipes.length} официальных рецептов IBA, в которых встречается хотя бы один напиток
-              с вашей полки. Нажмите на карточку, чтобы открыть состав и способ приготовления.
+              Открыто {ibaCount} из 102 рецептов IBA и {authorCount} авторских с Ягером. Чем
+              больше алкоголя на полке, тем больше коктейлей становится доступно. Нажмите на
+              карточку, чтобы открыть состав и способ приготовления.
             </p>
           </div>
           <div className="catalog-heading__badge" aria-label="Источник каталога">
-            <span>IBA World</span>
-            <b>{recipes.length} из 102</b>
-            <small>рецептов каталога</small>
+            <span>IBA World · база 102</span>
+            <b>{ibaCount} из 102</b>
+            <small>рецептов открыто</small>
           </div>
         </div>
 
@@ -288,7 +294,7 @@ export function CatalogSection({
               >
                 <SlidersHorizontal size={15} aria-hidden="true" />
                 Только из вашей полки
-                <span>{PANTRY_RECIPE_COUNT}</span>
+                <span>{pantryCount}</span>
               </button>
 
               <label className="sort-field">
