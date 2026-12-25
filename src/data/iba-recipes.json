@@ -1,0 +1,1021 @@
+{
+  "source": "https://iba-world.com/cocktails/all-cocktails/",
+  "sourceName": "International Bartenders Association (IBA)",
+  "extractedAt": "2026-12-25",
+  "filter": [
+    {
+      "id": "tequila",
+      "label": "Текила"
+    },
+    {
+      "id": "gin",
+      "label": "Джин"
+    },
+    {
+      "id": "jager",
+      "label": "Ягермейстер"
+    },
+    {
+      "id": "vodka",
+      "label": "Водка"
+    }
+  ],
+  "totalOnSite": 102,
+  "matchedCount": 44,
+  "recipes": [
+    {
+      "id": "angel-face",
+      "name": "Angel Face",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-angel-face-669490fe6df67.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/angel-face/",
+      "ingredients": [
+        "30 ml Gin",
+        "30 ml Apricot Brandy",
+        "30 ml Calvados"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker filled with ice cubes.",
+        "Shake and strain into a chilled cocktail glass."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "aviation",
+      "name": "Aviation",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-aviation-66949102296a4.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/aviation/",
+      "ingredients": [
+        "45 ml Gin",
+        "15 ml Maraschino Luxardo",
+        "15 ml Fresh Lemon Juice",
+        "1 Bar Spoon Crème de Violette"
+      ],
+      "method": [
+        "Add all ingredients into a cocktail shaker.",
+        "Shake with cracked ice and strain into a chilled cocktail glass."
+      ],
+      "garnish": [
+        "Optional Maraschino Cherry."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "bees-knees",
+      "name": "Bee’s Knees",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-bees-knees-6695d397e26c1.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/bees-knees/",
+      "ingredients": [
+        "52.5 ml Dry Gin",
+        "2 teaspoons Honey Syrup",
+        "22.5 ml Fresh Lemon Juice",
+        "22.5 ml Fresh Orange Juice"
+      ],
+      "method": [
+        "Stir honey with lemon and orange juices until it dissolves, add gin and shake with ice. Strain into a chilled cocktail glass."
+      ],
+      "garnish": [
+        "Optionally garnish with a lemon or orange zest."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "black-russian",
+      "name": "Black Russian",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-black-russian-6695cda4183dc.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/black-russian/",
+      "ingredients": [
+        "50 ml Vodka",
+        "20 ml Coffee Liqueur"
+      ],
+      "method": [
+        "Pour the ingredients into the old fashioned glass filled with ice cubes.",
+        "Stir gently. strain ingredients into old fashioned glass filled with ice.",
+        "NOTE:\nWHITE RUSSIAN – Float fresh cream on the top and stir in slowly."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "bloody-mary",
+      "name": "Bloody Mary",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-bloody-mary-6695cda72fe0f.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/bloody-mary/",
+      "ingredients": [
+        "45 ml Vodka",
+        "90 ml Tomato Juice",
+        "15 ml Fresh Lemon Juice",
+        "2 dashes Worcestershire Sauce",
+        "Tabasco, Celery Salt, Pepper (Up to taste)"
+      ],
+      "method": [
+        "Stir gently all the ingredients in a mixing glass with ice, pour into rocks glass.",
+        "NOTE:\nIf requested served with ice, pour into highball glass."
+      ],
+      "garnish": [
+        "Celery, lemon wedge (Optional)."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-bramble-6695d398036e1.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/bramble/",
+      "ingredients": [
+        "50 ml Gin",
+        "25 ml Fresh Lemon Juice",
+        "12.5 ml Sugar Syrup",
+        "15 ml Crème de Mûre"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker except the Crème de Mûre, shake well with ice, strain into chilled old fashioned glass filled with crushed ice, then pour the blackberry liqueur (Crème de Mûre) over the top of the drink, in a circular motion."
+      ],
+      "garnish": [
+        "Garnish optionally with a lemon slice and blackberries."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "cardinale",
+      "name": "Cardinale",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-cardinale-6695cdaa5f0d8.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/cardinale/",
+      "ingredients": [
+        "40 ml Gin",
+        "20 ml Dry Vermouth",
+        "10 ml Bitter Campari"
+      ],
+      "method": [
+        "Pour all ingredients into mixing glass with ice cubes. Stir well.",
+        "Strain into chilled cocktail glass."
+      ],
+      "garnish": [
+        "Garnish with a lemon zest."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "casino",
+      "name": "Casino",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-casino-6694910882cd6.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/casino/",
+      "ingredients": [
+        "40 ml Old Tom Gin",
+        "10 ml Maraschino Luxardo",
+        "10 ml Fresh Lemon Juice",
+        "2 Dashes Orange Bitters"
+      ],
+      "method": [
+        "Pour all ingredients into cocktails shaker, shake well with ice, strain",
+        "into chilled rocks glass with ice."
+      ],
+      "garnish": [
+        "Garnish with a lemon zest and a maraschino cherry."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "clover-club",
+      "name": "Clover Club",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-clover-club-66949108a3e54.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/clover-club/",
+      "ingredients": [
+        "45 ml Gin",
+        "15 ml Raspberry Syrup",
+        "15 ml Fresh Lemon Juice",
+        "Few Drops of Egg White"
+      ],
+      "method": [
+        "Pour all ingredients into cocktails shaker, shake well with ice, strain into chilled cocktail glass."
+      ],
+      "garnish": [
+        "Fresh raspberries."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "corpse-reviver-2",
+      "name": "Corpse Reviver #2",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-corpse-reviver-2-6695cdad6da15.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/corpse-reviver-2/",
+      "ingredients": [
+        "30 ml Gin",
+        "30 ml Cointreau",
+        "30 ml Lillet Blanc",
+        "30 ml Fresh Lemon Juice",
+        "1 dash Absinthe"
+      ],
+      "method": [
+        "Pour all ingredients into shaker with ice.",
+        "Shake well and strain in chilled cocktail glass."
+      ],
+      "garnish": [
+        "Garnish with an orange zest."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "cosmopolitan",
+      "name": "Cosmopolitan",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-cosmopolitan-6695cdae389dc.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/cosmopolitan/",
+      "ingredients": [
+        "40 ml Vodka Citron",
+        "15 ml Cointreau",
+        "15 ml Fresh Lime Juice",
+        "30 ml Cranberry Juice"
+      ],
+      "method": [
+        "Add all ingredients into cocktail shaker filled with ice.",
+        "Shake well and strain into large cocktail glass."
+      ],
+      "garnish": [
+        "Garnish with lemon twist."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "dry-martini",
+      "name": "Dry Martini",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-dry-martini-6694910fb500c.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/dry-martini/",
+      "ingredients": [
+        "60 ml Gin",
+        "10 ml Dry Vermouth"
+      ],
+      "method": [
+        "Pour all ingredients into mixing glass with ice cubes. Stir well.\nStrain into chilled martini cocktail glass."
+      ],
+      "garnish": [
+        "Squeeze oil from lemon peel onto the drink, or garnish with a green olives if requested."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "espresso-martini",
+      "name": "Espresso Martini",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-espresso-martini-6695d3a172fd3.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/espresso-martini/",
+      "ingredients": [
+        "50 ml Vodka",
+        "30 ml Kahlúa",
+        "10 ml Sugar Syrup",
+        "1 strong Espresso"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker, shake well with ice, strain into chilled cocktail glass."
+      ],
+      "garnish": [
+        "3 coffee beans"
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "french-75",
+      "name": "French 75",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-french-75-6695cdb175e06.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/french-75/",
+      "ingredients": [
+        "30 ml Gin",
+        "15 ml Fresh Lemon Juice",
+        "15 ml Sugar Syrup",
+        "60 ml Champagne"
+      ],
+      "method": [
+        "Pour all the ingredients, except Champagne, into a shaker.",
+        "Shake well and strain into a Champagne flute.",
+        "Top up with Champagne.",
+        "Stir gently."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "french-martini",
+      "name": "French Martini",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-french-martini-6695d3a4acf5f.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/french-martini/",
+      "ingredients": [
+        "45 ml Vodka",
+        "15 ml Raspberry Liqueur",
+        "15 ml Fresh Pineapple Juice"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker, shake well with ice, strain into chilled cocktail glass."
+      ],
+      "garnish": [
+        "Squeeze oil from lemon peel onto the drink."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "gin-basil-smash",
+      "name": "Gin Basil Smash",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-gin-basil-smash-6695d3a4c0967.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/gin-basil-smash/",
+      "ingredients": [
+        "60ml Gin",
+        "22.5 ml Freshly Squeezed Lemon Juice",
+        "22.5 ml Sugar Syrup",
+        "10 pcs Italian Basil leaves"
+      ],
+      "method": [
+        "Add all ingredients into shaker with ice.",
+        "Shake vigorously and pour into chilled cocktail glass."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "gin-fizz",
+      "name": "Gin Fizz",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-gin-fizz-6694910fc2eab.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/gin-fizz/",
+      "ingredients": [
+        "45 ml Gin",
+        "30 ml Fresh Lemon Juice",
+        "10 ml Simple Syrup",
+        "Splash of Soda Water"
+      ],
+      "method": [
+        "Shake all ingredients with ice except soda water.",
+        "Pour into thin tall Tumbler glass , top with a splash soda water.",
+        "NOTE:\nServe without ice."
+      ],
+      "garnish": [
+        "Garnish with lemon slice, optional lemon zest."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "grand-margarita",
+      "name": "Grand Margarita",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-tommys-margarita-6695d3c7171ef.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/grand-margarita/",
+      "ingredients": [
+        "45 ml Tequila 100% agave",
+        "30 ml Grand Marnier",
+        "15 ml Fresh Lime Juice"
+      ],
+      "method": [
+        "Rim the rock glass with good quality sea salt. Pour the ingredients into the shaker.",
+        "Add ice to both glass and shaker.",
+        "Shake hard for 10 seconds. Strain the drink into the glass."
+      ],
+      "garnish": [
+        "Garnish with a lime slice."
+      ],
+      "matchedSpirits": [
+        "tequila"
+      ]
+    },
+    {
+      "id": "hanky-panky",
+      "name": "Hanky Panky",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-hanky-panky-66949112edbf5.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/hanky-panky/",
+      "ingredients": [
+        "45 ml London Dry Gin",
+        "45 ml Sweet Red Vermouth",
+        "7.5 ml Fernet"
+      ],
+      "method": [
+        "Pour all ingredients into mixing glass with ice cubes. Stir well.",
+        "Strain into chilled cocktail glass."
+      ],
+      "garnish": [
+        "Orange zest."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "john-collins",
+      "name": "John Collins",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-john-collins-669491130ef87.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/john-collins/",
+      "ingredients": [
+        "45 ml Gin",
+        "30 ml Fresh Lemon Juice",
+        "15 ml Simple Syrup",
+        "60 ml Soda Water"
+      ],
+      "method": [
+        "Pour all ingredients directly into highball filled with ice. Stir gently.",
+        "NOTE:\nUse ‘Old Tom’ Gin for Tom Collins."
+      ],
+      "garnish": [
+        "Garnish with lemon slice and maraschino cherry."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "last-word",
+      "name": "Last Word",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-last-word-6694911607ddf.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/last-word/",
+      "ingredients": [
+        "22.5 ml Gin",
+        "22.5 ml Green Chartreuse",
+        "22.5 ml Maraschino Luxardo",
+        "22.5 ml Fresh Lime Juice"
+      ],
+      "method": [
+        "Add all ingredients into a cocktail shaker.",
+        "Shake with ice and strain into a chilled cocktail glass."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "lemon-drop-martini",
+      "name": "Lemon Drop Martini",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-lemon-drop-martini-6695cdbe3eed7.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/lemon-drop-martini/",
+      "ingredients": [
+        "30 ml Vodka",
+        "20 ml Triple Sec",
+        "15 ml Fresh Squeezed Lemon Juice"
+      ],
+      "method": [
+        "Pour all ingredients into a shaker with ice.",
+        "Shake well and strain into a chilled cocktail glass."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "long-island-iced-tea",
+      "name": "Long Island Iced Tea",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-long-island-iced-tea-6695cdc10c463.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/long-island-iced-tea/",
+      "ingredients": [
+        "15 ml Vodka",
+        "15 ml Tequila",
+        "15 ml White rum",
+        "15 ml Gin",
+        "15 ml Cointreau",
+        "25 ml Lemon juice",
+        "30 ml Simple syrup",
+        "Top with Cola"
+      ],
+      "method": [
+        "Add all ingredients into highball glass filled with ice.",
+        "Stir gently."
+      ],
+      "garnish": [
+        "Garnish with lemon slice (Optional)."
+      ],
+      "matchedSpirits": [
+        "tequila",
+        "gin",
+        "vodka"
+      ]
+    },
+    {
+      "id": "margarita",
+      "name": "Margarita",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-margarita-6695cdd7505e0.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/margarita/",
+      "ingredients": [
+        "50 ml Tequila 100% Agave",
+        "20 ml Triple Sec",
+        "15 ml Freshly Squeezed Lime Juice"
+      ],
+      "method": [
+        "Add all ingredients into a shaker with ice.",
+        "Shake and strain into a chilled cocktail glass."
+      ],
+      "garnish": [
+        "Half salt rim (Optional)."
+      ],
+      "matchedSpirits": [
+        "tequila"
+      ]
+    },
+    {
+      "id": "martinez",
+      "name": "Martinez",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-martinez-6694911927849.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/martinez/",
+      "ingredients": [
+        "45 ml London Dry Gin",
+        "45 ml Sweet Red Vermouth",
+        "1 Bar Spoon Maraschino Luxardo",
+        "2 Dashes Orange Bitters"
+      ],
+      "method": [
+        "Pour all ingredients into mixing glass with ice cubes.",
+        "Stir well. Strain into chilled cocktail glass."
+      ],
+      "garnish": [
+        "Lemon zest."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "monkey-gland",
+      "name": "Monkey Gland",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-monkey-gland-6694911cbf5a2.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/monkey-gland/",
+      "ingredients": [
+        "45 ml Dry Gin",
+        "45 ml Fresh Orange Juice",
+        "1 Tablespoon Absinthe",
+        "1 Tablespoon Grenadine Syrup"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker, shake well with ice, strain into chilled cocktail glass."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "moscow-mule",
+      "name": "Moscow Mule",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-moscow-mule-6695cdc7d8cb2.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/moscow-mule/",
+      "ingredients": [
+        "45 ml Smirnoff Vodka",
+        "120 ml Ginger Beer",
+        "10 ml Fresh lime juice"
+      ],
+      "method": [
+        "In an Mule Cup or rocks glass, combine the vodka and ginger beer.",
+        "Add lime juice and gently stir to involve all ingredients."
+      ],
+      "garnish": [
+        "Garnish with a lime slice."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "negroni",
+      "name": "Negroni",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-negroni-6694911cc3b65.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/negroni/",
+      "ingredients": [
+        "30 ml Gin",
+        "30 ml Bitter Campari",
+        "30 ml Sweet Red Vermouth"
+      ],
+      "method": [
+        "Pour all ingredients directly into chilled old fashioned glass filled with ice.",
+        "Stir gently."
+      ],
+      "garnish": [
+        "Garnish with half orange slice."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "paloma",
+      "name": "Paloma",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-paloma-6695d3b19cda4.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/paloma/",
+      "ingredients": [
+        "50 ml 100% Agave Tequila",
+        "5 ml Fresh lime",
+        "A pinch of Salt",
+        "100 ml Pink Grapefruit Soda"
+      ],
+      "method": [
+        "Poor the tequila into a highball glass, squeeze the lime juice.",
+        "Add ice and salt, fill up pink grapefruit soda.",
+        "Stir gently."
+      ],
+      "garnish": [
+        "Garnish with a slice of lime."
+      ],
+      "matchedSpirits": [
+        "tequila"
+      ]
+    },
+    {
+      "id": "paradise",
+      "name": "Paradise",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-paradise-6694911fdbd4b.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/paradise/",
+      "ingredients": [
+        "30 ml Gin",
+        "20 ml Apricot Brandy",
+        "15 ml Fresh Orange Juice"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker, shake well with ice, strain into chilled cocktail glass."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "porn-star-martini",
+      "name": "Porn Star Martini",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-porn-star-martini-6695d3b771b97.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/porn-star-martini/",
+      "ingredients": [
+        "50 ml Vanilla Vodka",
+        "20 ml Passion Fruit Liqueur",
+        "50 ml Passion Fruit Puree",
+        "2 Bar Spoons Vanilla Sugar",
+        "50 ml Champagne to serve on the side"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker, shake well with ice, double strain into a large chilled cocktail glass.",
+        "Accompany with a shot of champagne."
+      ],
+      "garnish": [
+        "Garnish with passion fruit cup and sugar."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "ramos-fizz",
+      "name": "Ramos Fizz",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-ramos-fizz-669491260ca6c.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/ramos-fizz/",
+      "ingredients": [
+        "45 ml Gin",
+        "15 ml Fresh Lime Juice",
+        "15 ml Fresh Lemon Juice",
+        "30 ml Sugar Syrup",
+        "60 ml Cream",
+        "30ml Egg white",
+        "3 Dashes Orange Flower Water",
+        "2 Drops Vanilla Extract",
+        "Soda Water"
+      ],
+      "method": [
+        "Pour all ingredients except soda water in a cocktail shaker with ice.",
+        "Shake for two minutes, double strain in a glass, pour the drink back in the shaker and hard shake without ice for one minute.",
+        "Strain into a highball glass, top up with soda.",
+        "NOTE:\nThe drink was invented by Henry Ramos in 1888, at his bar Meyer’s Table d’Hôtel Internationale in New Orleans.\nThe Ramos Fizz was originally shaken for 12 minutes by a crew of 30 bartenders who passed the shaker from one to another."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "russian-spring-punch",
+      "name": "Russian Spring Punch",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-russian-spring-punch-6695d3ba314f1.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/russian-spring-punch/",
+      "ingredients": [
+        "25 ml Vodka",
+        "25 ml Fresh Lemon Juice",
+        "15 ml Creme de Cassis",
+        "10 ml Sugar Syrup",
+        "Top up with Sparkling Wine"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker except the sparkling wine, shake well with ice, strain into chilled tall tumbler glass filled with ice",
+        "and top up with sparkling wine."
+      ],
+      "garnish": [
+        "Garnish with blackberries and optionally a lemon slice as well."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "sea-breeze",
+      "name": "Sea Breeze",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-sea-breeze-6695cdce015a8.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/sea-breeze/",
+      "ingredients": [
+        "40 ml Vodka",
+        "120 ml Cranberry Juice",
+        "30 ml Grapefruit Juice"
+      ],
+      "method": [
+        "Build all ingredients in a highball glass filled with ice."
+      ],
+      "garnish": [
+        "Garnish with an orange zest and cherry."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "sex-on-the-beach",
+      "name": "Sex on the Beach",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-sex-on-the-beach-6695cdd0aecf3.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/sex-on-the-beach/",
+      "ingredients": [
+        "40 ml Vodka",
+        "20 ml Peach Schnapps",
+        "40 ml Fresh Orange Juice",
+        "40 ml Cranberry Juice"
+      ],
+      "method": [
+        "Build all ingredients in a highball glass filled with ice."
+      ],
+      "garnish": [
+        "Garnish with half orange slice."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "singapore-sling",
+      "name": "Singapore Sling",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-singapore-sling-6695cdd136426.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/singapore-sling/",
+      "ingredients": [
+        "30 ml Gin",
+        "15 ml Cherry Sangue Morlacco",
+        "7.5 ml Cointreau",
+        "7.5 ml DOM Bénédictine",
+        "120 ml Fresh Pineapple Juice",
+        "15 ml Fresh Lime Juice",
+        "10 ml Grenadine Syrup",
+        "A dash of Angostura bitters"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker filled with ice cubes.",
+        "Shake well.",
+        "Strain into Hurricane glass."
+      ],
+      "garnish": [
+        "Garnish with pineapple and maraschino cherry."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "south-side",
+      "name": "South Side",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-south-side-6695d3bdcc9fe.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/south-side/",
+      "ingredients": [
+        "60 ml London dry Gin",
+        "30 ml Fresh Lemon Juice",
+        "15 ml Simple syrup",
+        "5/6 Mint leaves",
+        "Few drops Egg white (Optional)"
+      ],
+      "method": [
+        "Pour all ingredients into a cocktail shaker, shake well with ice, double-strain into chilled cocktail glass.",
+        "Note:\nIf egg white is used shake vigorously."
+      ],
+      "garnish": [
+        "Garnish with mint springs."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "spicy-fifty",
+      "name": "Spicy Fifty",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-spicy-fifty-6695d3bdd14b1.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/spicy-fifty/",
+      "ingredients": [
+        "50 ml Vodka Vanilla",
+        "15 ml Elderflower Cordial",
+        "15 ml Fresh Lime Juice",
+        "10 ml Monin Honey Syrup",
+        "2 thin Slices Red Chili Pepper"
+      ],
+      "method": [
+        "Pour all ingredients into a cocktail shaker, shake well with ice, double-strain into chilled cocktail glass."
+      ],
+      "garnish": [
+        "Garnish with a red chili pepper."
+      ],
+      "matchedSpirits": [
+        "vodka"
+      ]
+    },
+    {
+      "id": "suffering-bastard",
+      "name": "Suffering Bastard",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-suffering-bastard-6695d3c1081c4.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/suffering-bastard/",
+      "ingredients": [
+        "30 ml Cognac or Brandy",
+        "30 ml Gin",
+        "15 ml Fresh Lime Juice",
+        "2 Dashes Angostura Bitters",
+        "Top up Ginger beer"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker except the ginger beer, shake well with ice.",
+        "Pour unstrained into a Collins glass or in the original.",
+        "S. Bastard mug and top up with ginger beer."
+      ],
+      "garnish": [
+        "Garnish with mint spring and optionally an orange slice as well."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "tequila-sunrise",
+      "name": "Tequila Sunrise",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-tequila-sunrise-6695cdd3da10a.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/tequila-sunrise/",
+      "ingredients": [
+        "45 ml Tequila",
+        "90 ml Fresh Orange Juice",
+        "15 ml Grenadine Syrup"
+      ],
+      "method": [
+        "Pour tequila and orange juice directly into highball glass filled with ice cubes.",
+        "Add the grenadine syrup to create chromatic effect (sunrise), do not stir."
+      ],
+      "garnish": [
+        "Garnish with half orange slice or an orange zest."
+      ],
+      "matchedSpirits": [
+        "tequila"
+      ]
+    },
+    {
+      "id": "tommys-margarita",
+      "name": "Tommy's Margarita",
+      "category": "New Era",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-new-era-tommys-margarita-6695d3c7171ef.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/tommys-margarita/",
+      "ingredients": [
+        "60 ml Tequila 100% agave",
+        "30 ml Fresh Lime Juice",
+        "30 ml Agave Nectar"
+      ],
+      "method": [
+        "Pour all ingredients into a cocktail shaker, shake well with ice, strain into chilled rocks glass filled with ice."
+      ],
+      "garnish": [
+        "Garnish with a lime slice."
+      ],
+      "matchedSpirits": [
+        "tequila"
+      ]
+    },
+    {
+      "id": "tuxedo",
+      "name": "Tuxedo",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-tuxedo-6694912fd3b8f.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/tuxedo/",
+      "ingredients": [
+        "30 ml Old Tom Gin",
+        "30 ml Dry Vermouth",
+        "1/2 Bar Spoon Maraschino Luxardo",
+        "1/4 Bar Spoon of Absinthe",
+        "3 Dashes Orange Bitters"
+      ],
+      "method": [
+        "Pour all ingredients into mixing glass with ice cubes. Stir well.",
+        "Strain into chilled martini cocktail glass."
+      ],
+      "garnish": [
+        "Garnish with cherry and lemon zest."
+      ],
+      "matchedSpirits": [
+        "gin"
+      ]
+    },
+    {
+      "id": "vesper",
+      "name": "Vesper",
+      "category": "Contemporary Classics",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-contemporary-classics-vesper-6695cdd43284b.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/vesper/",
+      "ingredients": [
+        "45 ml Gin",
+        "15 ml Vodka",
+        "7.5 ml Lillet Blanc"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker filled with ice cubes.",
+        "Shake and strain into a chilled cocktail glass."
+      ],
+      "garnish": [
+        "Garnish with lemon zest."
+      ],
+      "matchedSpirits": [
+        "gin",
+        "vodka"
+      ]
+    },
+    {
+      "id": "white-lady",
+      "name": "White Lady",
+      "category": "The unforgettables",
+      "image": "https://iba-world.com/wp-content/uploads/2024/07/iba-cocktail-the-unforgettables-white-lady-6694913318105.webp",
+      "sourceUrl": "https://iba-world.com/iba-cocktail/white-lady/",
+      "ingredients": [
+        "40 ml Gin",
+        "30 ml Triple Sec",
+        "20 ml Fresh Lemon Juice"
+      ],
+      "method": [
+        "Pour all ingredients into cocktail shaker, shake well with ice, strain into chilled cocktail glass."
+      ],
+      "garnish": [],
+      "matchedSpirits": [
+        "gin"
+      ]
+    }
+  ]
+}

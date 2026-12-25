@@ -1,0 +1,347 @@
+import {
+  Heart,
+  RotateCcw,
+  Search,
+  Share2,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { PANTRY_RECIPE_COUNT } from '../data/recipes';
+import { SPIRITS } from '../data/spirits';
+import { pluralRu } from '../lib/calculators';
+import type { Profiles, Recipe, SpiritId } from '../types';
+import { RecipeCard } from './RecipeCard';
+
+type SpiritFilter = SpiritId | 'all';
+type SortMode = 'pantry' | 'alpha' | 'likes';
+
+interface CatalogSectionProps {
+  recipes: Recipe[];
+  profiles: Profiles;
+  activeProfileKey: string;
+  onToggleRecipe: (id: string) => void;
+  onOpenRecipe: (recipe: Recipe) => void;
+  onOpenProfile: () => void;
+  onShareVote: () => void;
+}
+
+function normalizeSearch(value: string): string {
+  return value.normalize('NFC').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
+}
+
+export function CatalogSection({
+  recipes,
+  profiles,
+  activeProfileKey,
+  onToggleRecipe,
+  onOpenRecipe,
+  onOpenProfile,
+  onShareVote,
+}: CatalogSectionProps) {
+  const [query, setQuery] = useState('');
+  const [spiritFilter, setSpiritFilter] = useState<SpiritFilter>('all');
+  const [onlyPantry, setOnlyPantry] = useState(false);
+  const [onlyLiked, setOnlyLiked] = useState(false);
+  const [sortMode, setSortMode] = useState<SortMode>('pantry');
+
+  const activeProfile = profiles[activeProfileKey];
+  const myLikes = useMemo(
+    () => new Set(activeProfile?.likedRecipes ?? []),
+    [activeProfile?.likedRecipes],
+  );
+
+  const likeCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const profile of Object.values(profiles)) {
+      for (const id of profile.likedRecipes) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return counts;
+  }, [profiles]);
+
+  const spiritCounts = useMemo(() => {
+    const counts: Record<SpiritId, number> = { tequila: 0, gin: 0, jager: 0, vodka: 0 };
+    for (const recipe of recipes) {
+      for (const id of recipe.matchedSpirits) counts[id] += 1;
+    }
+    return counts;
+  }, [recipes]);
+
+  const filtered = useMemo(() => {
+    const needle = normalizeSearch(query.trim());
+    const list = recipes.filter((recipe) => {
+      if (spiritFilter !== 'all' && !recipe.matchedSpirits.includes(spiritFilter)) return false;
+      if (onlyPantry && !recipe.pantryOnly) return false;
+      if (onlyLiked && !myLikes.has(recipe.id)) return false;
+      if (!needle) return true;
+      const haystack = normalizeSearch(
+        [
+          recipe.nameRu,
+          recipe.name,
+          recipe.description,
+          recipe.category,
+          recipe.tags.join(' '),
+          recipe.ingredientsRu.join(' '),
+          recipe.ingredients.join(' '),
+        ].join(' '),
+      );
+      return haystack.includes(needle);
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortMode === 'likes') {
+        const diff = (likeCounts.get(b.id) ?? 0) - (likeCounts.get(a.id) ?? 0);
+        if (diff !== 0) return diff;
+      } else if (sortMode === 'pantry') {
+        const diff = Number(b.pantryOnly) - Number(a.pantryOnly);
+        if (diff !== 0) return diff;
+      }
+      return a.nameRu.localeCompare(b.nameRu, 'ru');
+    });
+  }, [onlyLiked, onlyPantry, query, recipes, sortMode, spiritFilter, myLikes, likeCounts]);
+
+  const hasActiveFilters =
+    query.trim() !== '' || spiritFilter !== 'all' || onlyPantry || onlyLiked || sortMode !== 'pantry';
+  const myRecipeLikes = activeProfile?.likedRecipes.length ?? 0;
+  const mySpiritLikes = activeProfile?.likedSpirits.length ?? 0;
+  const myVotesTotal = myRecipeLikes + mySpiritLikes;
+  const showVoteStrip = Boolean(myVotesTotal > 0 || (activeProfile && activeProfile.name !== 'Гость'));
+
+  const resetFilters = () => {
+    setQuery('');
+    setSpiritFilter('all');
+    setOnlyPantry(false);
+    setOnlyLiked(false);
+    setSortMode('pantry');
+  };
+
+  const emptyCopy = (() => {
+    if (spiritFilter === 'jager' && !onlyLiked) {
+      return {
+        title: 'С Ягермейстером у IBA пока никак',
+        text: 'В официальном каталоге IBA нет ни одного коктейля с ним — мы проверили все 102 рецепта. Зато текила, джин и водка дают 44 варианта.',
+      };
+    }
+    if (onlyLiked) {
+      return {
+        title: 'В избранном пока пусто',
+        text: 'Нажмите на сердечко у коктейля или напитка — он появится здесь и в вашем выборе.',
+      };
+    }
+    return {
+      title: 'Ничего не нашлось',
+      text: 'Попробуйте другое название, ингредиент или сбросьте фильтры — в карте точно есть что выбрать.',
+    };
+  })();
+
+  return (
+    <section className="section catalog-section" id="catalog">
+      <div className="container">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow">
+              <span className="eyebrow__line" aria-hidden="true" />
+              02 · Коктейльная карта
+            </div>
+            <h2>
+              Что <em>смешиваем?</em>
+            </h2>
+            <p>
+              {recipes.length} официальных рецептов IBA, в которых встречается хотя бы один напиток
+              с вашей полки. Нажмите на карточку, чтобы открыть состав и способ приготовления.
+            </p>
+          </div>
+          <div className="catalog-heading__badge" aria-label="Источник каталога">
+            <span>IBA World</span>
+            <b>{recipes.length} из 102</b>
+            <small>рецептов каталога</small>
+          </div>
+        </div>
+
+        {showVoteStrip ? (
+          <div className="vote-strip">
+            <div className="vote-strip__who">
+              <span className="vote-strip__avatar" aria-hidden="true">
+                {(activeProfile?.name ?? 'Г').charAt(0).toUpperCase()}
+              </span>
+              <div>
+                <b>{activeProfile?.name ?? 'Гость'}</b>
+                <span>
+                  {myVotesTotal > 0
+                    ? `${myRecipeLikes} ${pluralRu(myRecipeLikes, 'коктейль', 'коктейля', 'коктейлей')} · ${mySpiritLikes} ${pluralRu(mySpiritLikes, 'напиток', 'напитка', 'напитков')} в избранном`
+                    : 'Поставьте лайки — ими можно поделиться'}
+                </span>
+              </div>
+            </div>
+            <div className="vote-strip__actions">
+              <button
+                type="button"
+                className="button button--small button--soft"
+                onClick={onShareVote}
+                disabled={myVotesTotal === 0}
+                title={
+                  myVotesTotal === 0
+                    ? 'Сначала поставьте хотя бы один лайк'
+                    : 'Скопировать ссылку с вашим выбором'
+                }
+              >
+                <Share2 size={15} aria-hidden="true" />
+                Поделиться выбором
+              </button>
+              <button type="button" className="text-button" onClick={onOpenProfile}>
+                Изменить имя
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="catalog-controls">
+          <div className="search-field">
+            <Search size={19} aria-hidden="true" />
+            <label htmlFor="catalog-search" className="sr-only">
+              Поиск по коктейлям и ингредиентам
+            </label>
+            <input
+              id="catalog-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Найти коктейль или ингредиент…"
+              autoComplete="off"
+            />
+            {query ? (
+              <button
+                type="button"
+                className="search-field__clear"
+                onClick={() => setQuery('')}
+                aria-label="Очистить поиск"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+
+          <div className="catalog-controls__row">
+            <div className="filter-chips" role="group" aria-label="Фильтр по алкоголю">
+              <button
+                type="button"
+                className={`filter-chip${spiritFilter === 'all' && !onlyLiked ? ' is-active' : ''}`}
+                aria-pressed={spiritFilter === 'all' && !onlyLiked}
+                onClick={() => {
+                  setSpiritFilter('all');
+                  setOnlyLiked(false);
+                }}
+              >
+                Все
+                <span>{recipes.length}</span>
+              </button>
+              {SPIRITS.map((spirit) => (
+                <button
+                  key={spirit.id}
+                  type="button"
+                  className={`filter-chip${
+                    spiritFilter === spirit.id && !onlyLiked ? ' is-active' : ''
+                  }`}
+                  aria-pressed={spiritFilter === spirit.id && !onlyLiked}
+                  onClick={() => {
+                    setSpiritFilter(spirit.id);
+                    setOnlyLiked(false);
+                  }}
+                >
+                  <i
+                    aria-hidden="true"
+                    style={{ background: spirit.accent }}
+                  />
+                  {spirit.shortName}
+                  <span>{spiritCounts[spirit.id]}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`filter-chip filter-chip--liked${onlyLiked ? ' is-active' : ''}`}
+                aria-pressed={onlyLiked}
+                onClick={() => {
+                  setOnlyLiked((value) => !value);
+                  if (!onlyLiked) setSpiritFilter('all');
+                }}
+              >
+                <Heart size={14} aria-hidden="true" fill={onlyLiked ? 'currentColor' : 'none'} />
+                Избранное
+                <span>{myRecipeLikes}</span>
+              </button>
+            </div>
+
+            <div className="catalog-controls__tools">
+              <button
+                type="button"
+                className={`toggle-chip${onlyPantry ? ' is-active' : ''}`}
+                aria-pressed={onlyPantry}
+                onClick={() => setOnlyPantry((value) => !value)}
+              >
+                <SlidersHorizontal size={15} aria-hidden="true" />
+                Только из вашей полки
+                <span>{PANTRY_RECIPE_COUNT}</span>
+              </button>
+
+              <label className="sort-field">
+                <span>Сортировка</span>
+                <select
+                  value={sortMode}
+                  onChange={(event) => setSortMode(event.target.value as SortMode)}
+                >
+                  <option value="pantry">Сначала с полки</option>
+                  <option value="alpha">По алфавиту</option>
+                  <option value="likes">По лайкам</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div className="results-bar">
+          <p aria-live="polite">
+            {filtered.length > 0 ? (
+              <>
+                Показано <b>{filtered.length}</b> из {recipes.length}
+              </>
+            ) : (
+              'Ничего не найдено'
+            )}
+          </p>
+          {hasActiveFilters ? (
+            <button type="button" className="text-button" onClick={resetFilters}>
+              <RotateCcw size={14} aria-hidden="true" />
+              Сбросить фильтры
+            </button>
+          ) : null}
+        </div>
+
+        {filtered.length > 0 ? (
+          <div className="recipe-grid">
+            {filtered.map((recipe) => (
+              <RecipeCard
+                key={recipe.id}
+                recipe={recipe}
+                liked={myLikes.has(recipe.id)}
+                likeCount={likeCounts.get(recipe.id) ?? 0}
+                onToggleLike={() => onToggleRecipe(recipe.id)}
+                onOpen={() => onOpenRecipe(recipe)}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <span className="empty-state__icon" aria-hidden="true">
+              {spiritFilter === 'jager' ? <SlidersHorizontal size={30} /> : <Search size={30} />}
+            </span>
+            <h3>{emptyCopy.title}</h3>
+            <p>{emptyCopy.text}</p>
+            <button type="button" className="button button--gold" onClick={resetFilters}>
+              Показать все коктейли
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

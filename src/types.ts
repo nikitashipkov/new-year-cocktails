@@ -1,0 +1,103 @@
+export type SpiritId = 'tequila' | 'gin' | 'jager' | 'vodka';
+
+export type GlassKey =
+  | 'coupe'
+  | 'rocks'
+  | 'martini'
+  | 'flute'
+  | 'highball'
+  | 'collins'
+  | 'mule'
+  | 'tumbler'
+  | 'hurricane';
+
+export interface RawRecipe {
+  id: string;
+  name: string;
+  category: string;
+  image: string;
+  sourceUrl: string;
+  ingredients: string[];
+  method: string[];
+  garnish: string[];
+  matchedSpirits: SpiritId[];
+}
+
+export interface RawRecipeFile {
+  source: string;
+  sourceName: string;
+  extractedAt: string;
+  filter: Array<{ id: SpiritId; label: string }>;
+  totalOnSite: number;
+  matchedCount: number;
+  recipes: RawRecipe[];
+}
+
+export type Strength = 'крепкий' | 'средний' | 'лёгкий';
+
+export interface RecipeMeta {
+  nameRu: string;
+  description: string;
+  tags: string[];
+  strength: Strength;
+  glass: GlassKey;
+  methodRu: string[];
+  garnishRu?: string;
+  extraAlcohol: string[];
+}
+
+export interface Recipe extends Omit<RawRecipe, 'method' | 'garnish'> {
+  nameRu: string;
+  description: string;
+  tags: string[];
+  strength: Strength;
+  glass: GlassKey;
+  methodRu: string[];
+  garnishRu?: string;
+  extraAlcohol: string[];
+  pantryOnly: boolean;
+  ingredientsRu: string[];
+  methodOriginal: string[];
+}
+
+export interface Spirit {
+  id: SpiritId;
+  name: string;
+  subname: string;
+  shortName: string;
+  accent: string;
+  accentSoft: string;
+  description: string;
+  note: string;
+  defaultBottles: number;
+  defaultVolumeMl: number;
+  defaultAbv: number;
+  iibaLabels: string[];
+}
+
+export interface InventoryItem {
+  bottles: number;
+  volumeMl: number;
+  abv: number;
+}
+
+export type Inventory = Record<SpiritId, InventoryItem>;
+
+export type IceStyle = 'large' | 'standard' | 'crushed';
+
+export interface PartySettings {
+  guests: number;
+  cocktailsPerPerson: number;
+  basePourMl: number;
+  iceStyle: IceStyle;
+  chillBottles: boolean;
+  inventory: Inventory;
+}
+
+export interface Profile {
+  name: string;
+  likedRecipes: string[];
+  likedSpirits: SpiritId[];
+}
+
+export type Profiles = Record<string, Profile>;

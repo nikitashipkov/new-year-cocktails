@@ -1,0 +1,310 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CatalogSection } from './components/CatalogSection';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { Hero } from './components/Hero';
+import { PartyCalculator } from './components/PartyCalculator';
+import { ProfileDialog } from './components/ProfileDialog';
+import { RecipeDialog } from './components/RecipeDialog';
+import { SpiritShelf } from './components/SpiritShelf';
+import { ToolsSection } from './components/ToolsSection';
+import { PANTRY_RECIPE_COUNT, RECIPES } from './data/recipes';
+import { SPIRITS } from './data/spirits';
+import { calculateAlcohol, calculateIce } from './lib/calculators';
+import {
+  GUEST_KEY,
+  STORAGE_KEYS,
+  decodeVote,
+  encodeVote,
+  loadActiveProfileKey,
+  loadCheckedTools,
+  loadPartySettings,
+  loadProfiles,
+  mergeVoteIntoProfiles,
+  normalizeName,
+  profileKeyForName,
+  saveActiveProfileKey,
+  saveJson,
+} from './lib/storage';
+import { buildTools } from './lib/tools';
+import type {
+  PartySettings,
+  Profile,
+  Profiles,
+  Recipe,
+  SpiritId,
+} from './types';
+
+interface ToastState {
+  id: number;
+  message: string;
+}
+
+const TOOL_DATA = buildTools(RECIPES);
+const RECIPE_IDS = new Set(RECIPES.map((recipe) => recipe.id));
+
+function emptyProfile(name: string): Profile {
+  return { name, likedRecipes: [], likedSpirits: [] };
+}
+
+export default function App() {
+  const [profiles, setProfiles] = useState<Profiles>(() => loadProfiles());
+  const [activeKey, setActiveKey] = useState<string>(() => loadActiveProfileKey());
+  const [party, setParty] = useState<PartySettings>(() => loadPartySettings());
+  const [checkedTools, setCheckedTools] = useState<string[]>(() => loadCheckedTools());
+  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const toastCounter = useRef(0);
+  const importHandled = useRef(false);
+
+  const notify = (message: string) => {
+    toastCounter.current += 1;
+    setToast({ id: toastCounter.current, message });
+  };
+
+  useEffect(() => {
+    saveJson(STORAGE_KEYS.profiles, profiles);
+  }, [profiles]);
+
+  useEffect(() => {
+    saveActiveProfileKey(activeKey);
+  }, [activeKey]);
+
+  useEffect(() => {
+    saveJson(STORAGE_KEYS.party, party);
+  }, [party]);
+
+  useEffect(() => {
+    saveJson(STORAGE_KEYS.tools, checkedTools);
+  }, [checkedTools]);
+
+  useEffect(() => {
+    if (activeKey !== GUEST_KEY && !profiles[activeKey]) {
+      setActiveKey(GUEST_KEY);
+    }
+  }, [activeKey, profiles]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(null), 4200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    if (importHandled.current) return;
+    importHandled.current = true;
+    const hash = window.location.hash;
+    if (!hash.startsWith('#vote=')) return;
+    const encoded = hash.slice('#vote='.length);
+    const vote = decodeVote(encoded, RECIPE_IDS);
+    if (!vote) {
+      notify('Ссылка с выбором повреждена. Попросите друга скопировать её ещё раз.');
+    } else {
+      const merged = mergeVoteIntoProfiles(loadProfiles(), vote);
+      setProfiles(merged.profiles);
+      setActiveKey(merged.key);
+      notify(
+        vote.n
+          ? `Выбор пользователя ${vote.n} добавлен. Можно ставить лайки дальше!`
+          : 'Выбор гостя добавлен. Можно ставить лайки дальше!',
+      );
+    }
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+  }, []);
+
+  const activeProfile = activeKey === GUEST_KEY ? profiles[GUEST_KEY] : profiles[activeKey];
+  const displayName = activeProfile?.name || 'Гость';
+  const hasNamedProfile = Boolean(displayName && displayName !== 'Гость');
+  const myLikedRecipes = activeProfile?.likedRecipes ?? [];
+  const myLikedSpirits = activeProfile?.likedSpirits ?? [];
+
+  const spiritLikes = useMemo(() => {
+    const counts: Record<SpiritId, number> = { tequila: 0, gin: 0, jager: 0, vodka: 0 };
+    for (const profile of Object.values(profiles)) {
+      for (const id of profile.likedSpirits) counts[id] += 1;
+    }
+    return counts;
+  }, [profiles]);
+
+  const selectedLikeCount = selectedRecipe
+    ? Object.values(profiles).filter((profile) =>
+        profile.likedRecipes.includes(selectedRecipe.id),
+      ).length
+    : 0;
+
+  const alcohol = calculateAlcohol(party);
+  const ice = calculateIce(party);
+
+  const toggleRecipeLike = (recipeId: string) => {
+    setProfiles((previous) => {
+      const current =
+        previous[activeKey] ??
+        emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
+      const liked = current.likedRecipes.includes(recipeId);
+      return {
+        ...previous,
+        [activeKey]: {
+          ...current,
+          likedRecipes: liked
+            ? current.likedRecipes.filter((id) => id !== recipeId)
+            : [...current.likedRecipes, recipeId],
+        },
+      };
+    });
+  };
+
+  const toggleSpiritLike = (spiritId: SpiritId) => {
+    setProfiles((previous) => {
+      const current =
+        previous[activeKey] ??
+        emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
+      const liked = current.likedSpirits.includes(spiritId);
+      return {
+        ...previous,
+        [activeKey]: {
+          ...current,
+          likedSpirits: liked
+            ? current.likedSpirits.filter((id) => id !== spiritId)
+            : [...current.likedSpirits, spiritId],
+        },
+      };
+    });
+  };
+
+  const saveProfileName = (rawName: string) => {
+    const name = normalizeName(rawName);
+    const nextKey = profileKeyForName(name);
+    if (nextKey === activeKey) {
+      notify(name ? `Привет, ${name}! Имя сохранено.` : 'Продолжаем без имени.');
+      return;
+    }
+
+    setProfiles((previous) => {
+      const next = { ...previous };
+      const existing = next[nextKey];
+      if (!name) {
+        next[GUEST_KEY] = next[GUEST_KEY] ?? emptyProfile('Гость');
+        return next;
+      }
+      if (!existing) {
+        const guest = previous[GUEST_KEY];
+        next[nextKey] = {
+          name,
+          likedRecipes: guest?.likedRecipes ?? [],
+          likedSpirits: guest?.likedSpirits ?? [],
+        };
+        if (activeKey === GUEST_KEY && guest) {
+          next[GUEST_KEY] = emptyProfile('Гость');
+        }
+      }
+      return next;
+    });
+    setActiveKey(nextKey);
+    notify(name ? `Привет, ${name}! Лайки теперь сохраняются под вашим именем.` : 'Продолжаем как гость.');
+  };
+
+  const shareVote = async () => {
+    const profile =
+      activeProfile ??
+      (activeKey === GUEST_KEY ? emptyProfile('Гость') : emptyProfile(displayName));
+    if (profile.likedRecipes.length + profile.likedSpirits.length === 0) {
+      notify('Сначала поставьте хотя бы один лайк — тогда появится ссылка для друзей.');
+      return;
+    }
+    const url = `${window.location.origin}${window.location.pathname}#vote=${encodeVote(profile)}`;
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (copied) {
+      notify('Ссылка с вашим выбором скопирована — отправьте её организатору.');
+    } else {
+      window.prompt('Скопируйте ссылку и отправьте её организатору:', url);
+    }
+  };
+
+  const toggleTool = (id: string) => {
+    setCheckedTools((previous) =>
+      previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
+    );
+  };
+
+  return (
+    <>
+      <a className="skip-link" href="#catalog">
+        Перейти к коктейлям
+      </a>
+      <div className="page-noise" aria-hidden="true" />
+      <Header
+        displayName={displayName}
+        hasNamedProfile={hasNamedProfile}
+        onOpenProfile={() => setProfileOpen(true)}
+      />
+      <main id="main">
+        <Hero
+          recipeCount={RECIPES.length}
+          pantryRecipeCount={PANTRY_RECIPE_COUNT}
+          spiritCount={SPIRITS.length}
+          guests={party.guests}
+          cocktailsPerPerson={party.cocktailsPerPerson}
+          iceTotalGrams={ice.totalGrams}
+          perPersonMl={alcohol.perPersonMl}
+        />
+        <SpiritShelf
+          inventory={party.inventory}
+          recipes={RECIPES}
+          likedSpirits={myLikedSpirits}
+          spiritLikes={spiritLikes}
+          onToggleSpirit={toggleSpiritLike}
+        />
+        <CatalogSection
+          recipes={RECIPES}
+          profiles={profiles}
+          activeProfileKey={activeKey}
+          onToggleRecipe={toggleRecipeLike}
+          onOpenRecipe={setSelectedRecipe}
+          onOpenProfile={() => setProfileOpen(true)}
+          onShareVote={shareVote}
+        />
+        <PartyCalculator settings={party} onChange={setParty} />
+        <ToolsSection
+          tools={TOOL_DATA.tools}
+          glasses={TOOL_DATA.glasses}
+          checked={checkedTools}
+          onToggle={toggleTool}
+          onReset={() => setCheckedTools([])}
+        />
+      </main>
+      <Footer />
+
+      <RecipeDialog
+        recipe={selectedRecipe}
+        liked={selectedRecipe ? myLikedRecipes.includes(selectedRecipe.id) : false}
+        likeCount={selectedLikeCount}
+        onClose={() => setSelectedRecipe(null)}
+        onToggleLike={toggleRecipeLike}
+      />
+      <ProfileDialog
+        open={profileOpen}
+        currentName={displayName}
+        hasNamedProfile={hasNamedProfile}
+        onClose={() => setProfileOpen(false)}
+        onSave={saveProfileName}
+      />
+
+      <div className="toast-region" aria-live="polite" aria-atomic="true">
+        {toast ? (
+          <div key={toast.id} className="toast" role="status">
+            {toast.message}
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+}
