@@ -385,6 +385,47 @@ describe('Каталог коктейлей', () => {
     });
   });
 
+  it('собирает список покупок по лайкам и убирает купленное', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const shopping = () => within(document.getElementById('shopping-list') as HTMLElement);
+
+    expect(
+      shopping().getByRole('heading', { name: 'Что докупить' }),
+    ).toBeInTheDocument();
+    expect(shopping().getByText('Список покупок по лайкам')).toBeInTheDocument();
+    expect(shopping().getByText(/Поставьте лайк коктейлю/)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Негрони»' }),
+    );
+    expect(shopping().getByText('Кампари')).toBeInTheDocument();
+    expect(shopping().getByText('Красный сладкий вермут')).toBeInTheDocument();
+    expect(shopping().getAllByText(/Для коктейля: Негрони/)).toHaveLength(2);
+
+    await user.click(
+      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }),
+    );
+    expect(shopping().getByText('Кофейный ликёр')).toBeInTheDocument();
+    expect(shopping().getByText(/Нужно докупить/)).toHaveTextContent('3 позиции');
+
+    await user.click(screen.getByRole('button', { name: 'Добавить ещё алкоголь' }));
+    await user.type(screen.getByLabelText('Название'), 'Кофейный ликёр');
+    await user.click(screen.getByRole('button', { name: 'Добавить на полку' }));
+    await waitFor(() =>
+      expect(shopping().queryByText('Кофейный ликёр')).not.toBeInTheDocument(),
+    );
+    expect(shopping().getByText('Кампари')).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Негрони»' }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
+    );
+    expect(shopping().getByText(/Поставьте лайк коктейлю/)).toBeInTheDocument();
+  });
+
   it('открывает рецепт без лишних покупок и показывает подсказку про полку', async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -65,7 +65,13 @@ export const ALCOHOL_RULES: AlcoholRule[] = [
     ingredients: [/\bcognac\b|\bbrandy\b/i],
     excludeIngredient: /(?:apricot|peach|cherry)\s+brandy/i,
     namePattern: /бренди|коньяк|brandy|cognac/,
-    nameExclude: /абрикос|персик|вишн|apricot|peach|cherry/,
+    nameExclude: /фернет|fernet|абрикос|персик|вишн|apricot|peach|cherry/,
+  },
+  {
+    id: 'calvados',
+    label: 'Кальвадос',
+    ingredients: [/\bcalvados\b/i],
+    namePattern: /кальвадос|calvados/,
   },
   {
     id: 'apricot-liqueur',
@@ -78,6 +84,39 @@ export const ALCOHOL_RULES: AlcoholRule[] = [
     label: 'Вишнёвый ликёр',
     ingredients: [/cherry brandy|sangue morlacco/i],
     namePattern: /вишн.*лик[её]р|cherry (?:brandy|liqueur)|sangue morlacco/,
+  },
+  {
+    id: 'blackberry-liqueur',
+    label: 'Ежевичный ликёр',
+    ingredients: [/cr[eè]me de m[uû]re|blackberry liqueur/i],
+    namePattern:
+      /ежевич.*лик[её]р|creme de m[uû]re|cr[eè]me de m[uû]re|blackberry liqueur/,
+  },
+  {
+    id: 'cassis-liqueur',
+    label: 'Чёрносмородиновый ликёр',
+    ingredients: [/cr[eè]me de cassis|cassis liqueur/i],
+    namePattern:
+      /кассис|ч[её]рносмород.*лик[её]р|creme de cassis|cr[eè]me de cassis|cassis liqueur/,
+  },
+  {
+    id: 'raspberry-liqueur',
+    label: 'Малиновый ликёр',
+    ingredients: [/raspberry liqueur|\bchambord\b/i],
+    namePattern: /малин.*лик[её]р|raspberry liqueur|\bchambord\b/,
+  },
+  {
+    id: 'passionfruit-liqueur',
+    label: 'Ликёр маракуйи',
+    ingredients: [/passion ?fruit liqueur|\bpassoa\b/i],
+    namePattern:
+      /маракуй.*лик[её]р|лик[её]р.*маракуй|passion ?fruit liqueur|\bpassoa\b/,
+  },
+  {
+    id: 'violet-liqueur',
+    label: 'Ликёр фиалки',
+    ingredients: [/violet liqueur|parfait amour/i],
+    namePattern: /фиалк.*лик[её]р|лик[её]р.*фиалк|violet liqueur|parfait amour/,
   },
   {
     id: 'peach-liqueur',

@@ -8,10 +8,13 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ALL_RECIPE_IDS } from '../data/recipes';
 import { SPIRITS } from '../data/spirits';
 import { pluralRu } from '../lib/calculators';
+import type { ShoppingListItem } from '../lib/shoppingList';
 import type { CloudStatus, Profiles, Recipe, SpiritId } from '../types';
 import { RecipeCard } from './RecipeCard';
+import { ShoppingList } from './ShoppingList';
 
 type SpiritFilter = SpiritId | 'all';
 type SortMode = 'pantry' | 'alpha' | 'likes';
@@ -28,6 +31,7 @@ interface CatalogSectionProps {
   onOpenRecipe: (recipe: Recipe) => void;
   onOpenProfile: () => void;
   onShareVote: () => void;
+  shoppingItems: ShoppingListItem[];
 }
 
 function normalizeSearch(value: string): string {
@@ -46,6 +50,7 @@ export function CatalogSection({
   onOpenRecipe,
   onOpenProfile,
   onShareVote,
+  shoppingItems,
 }: CatalogSectionProps) {
   const [query, setQuery] = useState('');
   const [spiritFilter, setSpiritFilter] = useState<SpiritFilter>('all');
@@ -75,6 +80,13 @@ export function CatalogSection({
   const myLikes = useMemo(
     () => new Set(activeProfile?.likedRecipes ?? []),
     [activeProfile?.likedRecipes],
+  );
+  const likedRecipeCount = useMemo(
+    () =>
+      [...recipeLikeCounts].filter(
+        ([id, count]) => count > 0 && ALL_RECIPE_IDS.has(id),
+      ).length,
+    [recipeLikeCounts],
   );
 
   const spiritCounts = useMemo(() => {
@@ -410,6 +422,8 @@ export function CatalogSection({
             </button>
           </div>
         )}
+
+        <ShoppingList items={shoppingItems} likedRecipeCount={likedRecipeCount} />
       </div>
     </section>
   );

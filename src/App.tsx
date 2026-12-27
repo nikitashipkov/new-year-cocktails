@@ -20,6 +20,7 @@ import { useSharedParty } from './hooks/useSharedParty';
 import { useSharedLikes } from './hooks/useSharedLikes';
 import { calculateAlcohol, calculateIce } from './lib/calculators';
 import { countLikesLocally, countLikesShared } from './lib/likeCounts';
+import { buildShoppingList } from './lib/shoppingList';
 import {
   GUEST_KEY,
   STORAGE_KEYS,
@@ -178,6 +179,10 @@ export default function App() {
     availableRecipes.filter((recipe) => recipe.sourceType === 'iba').length -
     IBA_CURATED_RECIPES.length;
   const lockedShotCount = AUTHOR_RECIPES.length - visibleAuthorCount;
+  const shoppingItems = useMemo(
+    () => buildShoppingList(recipeLikeCounts, party.inventory, party.customSpirits),
+    [recipeLikeCounts, party.inventory, party.customSpirits],
+  );
   const toolData = useMemo(() => buildTools(availableRecipes), [availableRecipes]);
 
   const alcohol = calculateAlcohol(party);
@@ -364,6 +369,7 @@ export default function App() {
           onOpenRecipe={setSelectedRecipe}
           onOpenProfile={() => setProfileOpen(true)}
           onShareVote={shareVote}
+          shoppingItems={shoppingItems}
         />
         <PartyCalculator settings={party} onChange={setParty} />
         <ToolsSection
