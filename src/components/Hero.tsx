@@ -1,4 +1,10 @@
-import { ArrowDown, Martini, Snowflake, Wine } from 'lucide-react';
+import { ArrowDown, Martini, Snowflake, Sparkles, Wine } from 'lucide-react';
+import {
+  FestiveGarland,
+  HangingOrnaments,
+  HeroSnow,
+  HolidayTree,
+} from './HolidayDecor';
 import { formatMl, formatWeight, pluralRu } from '../lib/calculators';
 
 interface HeroProps {
@@ -33,13 +39,23 @@ export function Hero({
       : '';
   return (
     <section className="hero" id="top">
+      <HeroSnow />
+      <FestiveGarland />
+      <HangingOrnaments />
       <div className="hero__glow hero__glow--one" aria-hidden="true" />
       <div className="hero__glow hero__glow--two" aria-hidden="true" />
+      <HolidayTree className="hero__tree" />
       <div className="container hero__inner">
         <div className="hero__copy reveal">
-          <div className="eyebrow">
-            <span className="eyebrow__line" aria-hidden="true" />
-            31 декабря · домашний бар
+          <div className="hero__topline">
+            <div className="eyebrow">
+              <span className="eyebrow__line" aria-hidden="true" />
+              31 декабря · домашний бар
+            </div>
+            <span className="holiday-tag">
+              <Sparkles size={12} strokeWidth={2} aria-hidden="true" />
+              С Новым годом!
+            </span>
           </div>
           <h1>
             Новый год{' '}
@@ -267,6 +283,7 @@ export function Hero({
       </div>
       <div className="hero__bottom-line container" aria-hidden="true">
         <span>18+</span>
+        <span className="hero__bottom-greeting">✦ С Новым годом! ✦</span>
         <span>Рецепты International Bartenders Association</span>
       </div>
     </section>

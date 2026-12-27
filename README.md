@@ -66,6 +66,9 @@
 - **Адаптивность и доступность.** Мобильная и десктопная вёрстка, нативные
   `<dialog>`, управление с клавиатуры, `aria-pressed` у лайков и фильтров,
   `prefers-reduced-motion`.
+- **Новогоднее настроение.** Гирлянда с тёплыми лампочками, ёлочные шары на
+  нитях, снегопад, контур ёлки, праздничные блики и блок «С Новым годом!» в
+  подвале. При `prefers-reduced-motion` снег и анимации отключаются.
 
 ## Что считается запасом по умолчанию
 
@@ -108,7 +111,8 @@
 - [`v1.0.0`](https://github.com/nikitashipkov/new-year-cocktails/releases/tag/v1.0.0) — первый сайт с каталогом, калькуляторами и локальными профилями;
 - [`v1.0.1`](https://github.com/nikitashipkov/new-year-cocktails/releases/tag/v1.0.1) — общие лайки в реальном времени;
 - [`v1.0.2`](https://github.com/nikitashipkov/new-year-cocktails/releases/tag/v1.0.2) — общий план вечеринки и добавление своих бутылок;
-- [`v1.0.3`](https://github.com/nikitashipkov/new-year-cocktails/releases/tag/v1.0.3) — полный каталог из 102 рецептов IBA и 3 авторских рецепта с Ягером.
+- [`v1.0.3`](https://github.com/nikitashipkov/new-year-cocktails/releases/tag/v1.0.3) — полный каталог из 102 рецептов IBA и 3 авторских рецепта с Ягером;
+- [`v1.0.4`](https://github.com/nikitashipkov/new-year-cocktails/releases/tag/v1.0.4) — новогоднее оформление: гирлянда, шары, снегопад и праздничный подвал.
 
 ## Общая синхронизация
 

@@ -1,5 +1,6 @@
 import { ExternalLink, Martini } from 'lucide-react';
 import { IBA_EXTRACTED_AT, IBA_SOURCE, IBA_TOTAL_ON_SITE } from '../data/recipes';
+import { HolidayTree } from './HolidayDecor';
 
 const REPOSITORY_URL = 'https://github.com/nikitashipkov/new-year-cocktails';
 
@@ -31,6 +32,24 @@ export function Footer() {
             Исходный код на GitHub
             <ExternalLink size={14} aria-hidden="true" />
           </a>
+        </div>
+
+        <div className="footer-holiday">
+          <div className="footer-holiday__copy">
+            <span className="footer-holiday__kicker">31 декабря · Новый год · 2027</span>
+            <p className="footer-holiday__script">С Новым годом!</p>
+            <p className="footer-holiday__text">
+              Пусть вечер будет вкусным, компания — весёлой, а льда и хорошего настроения
+              хватит на всех.
+            </p>
+          </div>
+          <div className="footer-holiday__art" aria-hidden="true">
+            <span className="footer-holiday__spark footer-holiday__spark--one">✦</span>
+            <HolidayTree className="footer-tree" />
+            <span className="footer-holiday__spark footer-holiday__spark--two">✦</span>
+            <span className="footer-holiday__spark footer-holiday__spark--three">✦</span>
+            <span className="footer-holiday__spark footer-holiday__spark--four">✧</span>
+          </div>
         </div>
 
         <div className="footer-notes">
