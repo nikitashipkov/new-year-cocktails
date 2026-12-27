@@ -18,6 +18,7 @@ type SortMode = 'pantry' | 'alpha' | 'likes';
 
 interface CatalogSectionProps {
   recipes: Recipe[];
+  lockedShotCount: number;
   profiles: Profiles;
   activeProfileKey: string;
   recipeLikeCounts: Map<string, number>;
@@ -35,6 +36,7 @@ function normalizeSearch(value: string): string {
 
 export function CatalogSection({
   recipes,
+  lockedShotCount,
   profiles,
   activeProfileKey,
   recipeLikeCounts,
@@ -184,9 +186,17 @@ export function CatalogSection({
             <p>
               Открыто {ibaCount} из 102 рецептов IBA, {authorCocktailCount}{' '}
               {pluralRu(authorCocktailCount, 'авторский коктейль', 'авторских коктейля', 'авторских коктейлей')}{' '}
-              и {shotCount} {pluralRu(shotCount, 'шот', 'шота', 'шотов')}: с Ягером, текилой,
-              джином и водкой. Чем больше алкоголя на полке, тем больше рецептов становится
-              доступно. Нажмите на карточку, чтобы открыть состав и способ приготовления.
+              и {shotCount} {pluralRu(shotCount, 'шот', 'шота', 'шотов')} — с Ягером, текилой,
+              джином, водкой и не только. Чем больше алкоголя на полке, тем больше рецептов
+              становится доступно. Нажмите на карточку, чтобы открыть состав и способ
+              приготовления.{' '}
+              {lockedShotCount > 0 ? (
+                <>
+                  Ещё {lockedShotCount} {pluralRu(lockedShotCount, 'шот', 'шота', 'шотов')}{' '}
+                  {pluralRu(lockedShotCount, 'откроется', 'откроются', 'откроются')}, когда на
+                  полке появится нужный алкоголь.
+                </>
+              ) : null}
             </p>
           </div>
           <div className="catalog-heading__badge" aria-label="Источник каталога">

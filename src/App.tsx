@@ -11,10 +11,8 @@ import { ToolsSection } from './components/ToolsSection';
 import {
   ALL_RECIPE_IDS,
   AUTHOR_RECIPES,
-  AUTHOR_SHOT_COUNT,
   EXTRA_IBA_RECIPES,
   IBA_CURATED_RECIPES,
-  RECIPES,
   getAvailableRecipes,
 } from './data/recipes';
 import { SPIRITS, createCustomSpiritId } from './data/spirits';
@@ -168,6 +166,18 @@ export default function App() {
     () => availableRecipes.filter((recipe) => recipe.pantryOnly).length,
     [availableRecipes],
   );
+  const visibleAuthorRecipes = useMemo(
+    () => availableRecipes.filter((recipe) => recipe.sourceType === 'author'),
+    [availableRecipes],
+  );
+  const visibleAuthorCount = visibleAuthorRecipes.length;
+  const visibleShotCount = visibleAuthorRecipes.filter(
+    (recipe) => recipe.glass === 'shot',
+  ).length;
+  const extraIbaUnlockedCount =
+    availableRecipes.filter((recipe) => recipe.sourceType === 'iba').length -
+    IBA_CURATED_RECIPES.length;
+  const lockedShotCount = AUTHOR_RECIPES.length - visibleAuthorCount;
   const toolData = useMemo(() => buildTools(availableRecipes), [availableRecipes]);
 
   const alcohol = calculateAlcohol(party);
@@ -323,9 +333,9 @@ export default function App() {
         <Hero
           recipeCount={availableRecipes.length}
           ibaCatalogCount={IBA_CURATED_RECIPES.length + EXTRA_IBA_RECIPES.length}
-          authorCount={AUTHOR_RECIPES.length}
-          shotCount={AUTHOR_SHOT_COUNT}
-          extraUnlockedCount={availableRecipes.length - RECIPES.length}
+          authorCount={visibleAuthorCount}
+          shotCount={visibleShotCount}
+          extraUnlockedCount={extraIbaUnlockedCount}
           pantryRecipeCount={pantryAvailableCount}
           spiritCount={SPIRITS.length + party.customSpirits.length}
           guests={party.guests}
@@ -344,6 +354,7 @@ export default function App() {
         />
         <CatalogSection
           recipes={availableRecipes}
+          lockedShotCount={lockedShotCount}
           profiles={profiles}
           activeProfileKey={activeKey}
           recipeLikeCounts={recipeLikeCounts}

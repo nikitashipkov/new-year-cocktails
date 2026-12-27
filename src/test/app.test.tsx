@@ -170,13 +170,13 @@ describe('Каталог коктейлей', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Новый год со вкусом',
     );
 
     await user.click(screen.getByRole('button', { name: /^Текила/ }));
-    expect(resultsLine()).toBe('Показано 7 из 53');
+    expect(resultsLine()).toBe('Показано 7 из 55');
     expect(
       screen.getByRole('button', { name: 'Открыть рецепт «Маргарита»' }),
     ).toBeInTheDocument();
@@ -188,7 +188,7 @@ describe('Каталог коктейлей', () => {
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^Ягер/ }));
-    expect(resultsLine()).toBe('Показано 6 из 53');
+    expect(resultsLine()).toBe('Показано 7 из 55');
     expect(
       screen.getByRole('button', { name: 'Открыть рецепт «Ягер-тоник»' }),
     ).toBeInTheDocument();
@@ -224,10 +224,10 @@ describe('Каталог коктейлей', () => {
     await user.click(within(authorDialog).getByRole('button', { name: 'Закрыть рецепт' }));
 
     await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
 
     await user.click(screen.getByRole('button', { name: /^Только из вашей полки/ }));
-    expect(resultsLine()).toBe('Показано 22 из 53');
+    expect(resultsLine()).toBe('Показано 24 из 55');
     expect(
       screen.getByRole('button', { name: 'Открыть рецепт «Московский мул»' }),
     ).toBeInTheDocument();
@@ -236,32 +236,32 @@ describe('Каталог коктейлей', () => {
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
 
     const search = screen.getByLabelText('Поиск по коктейлям и ингредиентам');
     await user.type(search, 'базилик');
-    expect(resultsLine()).toBe('Показано 1 из 53');
+    expect(resultsLine()).toBe('Показано 1 из 55');
     expect(
       screen.getByRole('button', { name: 'Открыть рецепт «Джин-базилик смэш»' }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Очистить поиск' }));
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
 
     await user.type(search, 'несуществующий коктейль');
     expect(resultsLine()).toBe('Ничего не найдено');
     expect(screen.getByText('Ничего не нашлось')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
   });
 
   it('фильтрует шоты, открывает карточку фирменного шота и сбрасывает фильтр', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
     await user.click(screen.getByRole('button', { name: /^Шоты/ }));
-    expect(resultsLine()).toBe('Показано 6 из 53');
+    expect(resultsLine()).toBe('Показано 8 из 55');
     expect(
       screen.getByRole('button', { name: 'Открыть рецепт «Ягер-шот «Айс»»' }),
     ).toBeInTheDocument();
@@ -274,6 +274,16 @@ describe('Каталог коктейлей', () => {
     expect(
       screen.getByRole('button', { name: 'Открыть рецепт «Джин-шот «Медовый лимон»»' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Открыть рецепт «Шот «Ананасовый перевёртыш»»' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Открыть рецепт «Ягербомб»' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Открыть рецепт «Б-52»' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Ещё 9 шотов откроются/)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Открыть рецепт «Маргарита»' }),
     ).not.toBeInTheDocument();
@@ -304,7 +314,41 @@ describe('Каталог коктейлей', () => {
     await user.click(within(ginDialog).getByRole('button', { name: 'Закрыть рецепт' }));
 
     await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
+  });
+
+  it('скрывает шоты с докупным алкоголем и открывает их после добавления бутылок', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: /^Шоты/ }));
+    expect(resultsLine()).toBe('Показано 8 из 55');
+    expect(screen.queryByRole('button', { name: 'Открыть рецепт «Б-52»' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Открыть рецепт «Камикадзе»' })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Ещё 9 шотов откроются/).length).toBeGreaterThan(0);
+
+    for (const name of ['Кофейный ликёр', 'Айриш крим', 'Трипл-сек']) {
+      await user.click(screen.getByRole('button', { name: 'Добавить ещё алкоголь' }));
+      await user.type(screen.getByLabelText('Название'), name);
+      await user.click(screen.getByRole('button', { name: 'Добавить на полку' }));
+      expect(await screen.findByRole('button', { name: `Поставить лайк напитку ${name}` })).toBeInTheDocument();
+    }
+
+    // Кофейный ликёр + айриш крим + трипл-сек открывают 5 шотов.
+    expect(resultsLine()).toBe('Показано 13 из 60');
+    expect(screen.getByRole('button', { name: 'Открыть рецепт «Б-52»' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Открыть рецепт «Камикадзе»' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Открыть рецепт «Блоу-джоб»' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Открыть рецепт «Бэби Гиннесс»' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Открыть рецепт «Шот «Овсяное печенье»»' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Открыть рецепт «Пиклбэк»' })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Ещё 4 шота откроются/).length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole('button', { name: 'Открыть рецепт «Б-52»' }));
+    const b52Dialog = await screen.findByRole('dialog', { name: 'Б-52' });
+    expect(within(b52Dialog).getByText('Классический шот · вне каталога IBA')).toBeInTheDocument();
+    expect(within(b52Dialog).getByText('Крепкий алкоголь уже есть')).toBeInTheDocument();
+    expect(within(b52Dialog).queryByText('Что докупить из алкоголя')).not.toBeInTheDocument();
   });
 
   it('открывает рецепт, показывает состав и закрывает окно', async () => {
@@ -452,7 +496,7 @@ describe('Калькулятор и приборы', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Ваша полка/ })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Ром добавлен на полку и в расчёт.');
-    expect(resultsLine()).toBe('Показано 60 из 60');
+    expect(resultsLine()).toBe('Показано 62 из 62');
     expect(
       screen.getByRole('button', { name: 'Открыть рецепт «Дайкири»' }),
     ).toBeInTheDocument();
@@ -501,7 +545,7 @@ describe('Калькулятор и приборы', () => {
     expect(
       screen.queryByRole('button', { name: 'Открыть рецепт «Дайкири»' }),
     ).not.toBeInTheDocument();
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
     expect(nextCalculator.getByText('633 мл')).toBeInTheDocument();
   });
 });
@@ -553,7 +597,7 @@ describe('Обмен выбором между друзьями', () => {
     window.history.replaceState(null, '', '/#vote=broken-link');
     render(<App />);
     expect(await screen.findByRole('status')).toHaveTextContent(/Ссылка с выбором повреждена/);
-    expect(resultsLine()).toBe('Показано 53 из 53');
+    expect(resultsLine()).toBe('Показано 55 из 55');
   });
 
   it('копирует ссылку с выбором по кнопке «Поделиться выбором»', async () => {

@@ -31,11 +31,11 @@ describe('Каталог IBA', () => {
     expect(allRaw.recipes).toHaveLength(102);
     expect(IBA_CURATED_RECIPES).toHaveLength(44);
     expect(EXTRA_IBA_RECIPES).toHaveLength(58);
-    expect(AUTHOR_RECIPES).toHaveLength(9);
-    expect(RECIPES).toHaveLength(53);
-    expect(ALL_RECIPES).toHaveLength(111);
-    expect(ALL_RECIPE_IDS.size).toBe(111);
-    expect(new Set(ALL_RECIPES.map((recipe) => recipe.id)).size).toBe(111);
+    expect(AUTHOR_RECIPES).toHaveLength(20);
+    expect(RECIPES).toHaveLength(64);
+    expect(ALL_RECIPES).toHaveLength(122);
+    expect(ALL_RECIPE_IDS.size).toBe(122);
+    expect(new Set(ALL_RECIPES.map((recipe) => recipe.id)).size).toBe(122);
   });
 
   it('оставляет базовые рецепты с текилой, джином или водкой', () => {
@@ -123,7 +123,7 @@ describe('Каталог IBA', () => {
     }
   });
 
-  it('описывает авторские коктейли и шоты на все бутылки отдельно от IBA', () => {
+  it('описывает авторские коктейли и 17 разных шотов отдельно от IBA', () => {
     expect(AUTHOR_RECIPES.map((recipe) => recipe.id)).toEqual([
       'author-jager-tonic',
       'author-jager-sour',
@@ -134,33 +134,44 @@ describe('Каталог IBA', () => {
       'shot-tequila-salt-lime',
       'shot-vodka-lemon',
       'shot-gin-honey-lemon',
+      'shot-b52',
+      'shot-kamikaze',
+      'shot-blow-job',
+      'shot-baby-guinness',
+      'shot-jagerbomb',
+      'shot-pineapple-upside-down-cake',
+      'shot-pickleback',
+      'shot-slippery-nipple',
+      'shot-flaming-sambuca',
+      'shot-oatmeal-cookie',
+      'shot-sake-bomb',
     ]);
+    const allowedCategories = [
+      'Авторский рецепт',
+      'Фирменный шот',
+      'Классический шот',
+      'Авторский шот',
+    ];
     for (const recipe of AUTHOR_RECIPES) {
       expect(recipe.sourceType).toBe('author');
       expect(recipe.sourceUrl).toBe('');
       expect(recipe.image).toMatch(/^\.\/images\/author\/[\w-]+\.webp$/);
+      expect(allowedCategories).toContain(recipe.category);
+      expect(recipe.description).toMatch(cyrillicPattern);
+      expect(recipe.ingredientsRu.length).toBeGreaterThan(0);
       expect(recipe.methodRu.join(' ')).toMatch(cyrillicPattern);
-      expect(recipe.matchedSpirits).toHaveLength(1);
       expect(recipe.requiredAlcoholKeys).toEqual(recipe.matchedSpirits);
-      expect(recipe.pantryOnly).toBe(true);
+      expect(recipe.pantryOnly).toBe(recipe.extraAlcohol.length === 0);
     }
     const authorCocktails = AUTHOR_RECIPES.filter((recipe) => recipe.glass !== 'shot');
     const shots = AUTHOR_RECIPES.filter((recipe) => recipe.glass === 'shot');
     expect(authorCocktails).toHaveLength(3);
-    expect(shots).toHaveLength(6);
+    expect(shots).toHaveLength(17);
     for (const recipe of authorCocktails) {
       expect(recipe.category).toBe('Авторский рецепт');
       expect(recipe.matchedSpirits).toEqual(['jager']);
       expect(recipe.ingredientsRu.join(' ')).toMatch(/Ягермейстер/i);
     }
-    expect(shots.map((recipe) => recipe.matchedSpirits[0]).sort()).toEqual([
-      'gin',
-      'jager',
-      'jager',
-      'jager',
-      'tequila',
-      'vodka',
-    ]);
     expect(
       shots
         .filter((recipe) => recipe.category === 'Фирменный шот')
@@ -170,10 +181,35 @@ describe('Каталог IBA', () => {
       'author-jager-shot-mint',
       'author-jager-shot-oberforster',
     ]);
-    for (const recipe of shots.filter((item) => item.matchedSpirits[0] === 'jager')) {
+    for (const recipe of shots.filter((item) => item.matchedSpirits.includes('jager'))) {
       expect(recipe.ingredientsRu.join(' ')).toMatch(/Ягермейстер/i);
-      expect(recipe.category).toBe('Фирменный шот');
     }
+    for (const recipe of shots.filter((item) => item.category === 'Фирменный шот')) {
+      expect(recipe.category).toBe('Фирменный шот');
+      expect(recipe.pantryOnly).toBe(true);
+    }
+    expect(RECIPE_BY_ID['shot-jagerbomb'].matchedSpirits).toEqual(['jager']);
+    expect(RECIPE_BY_ID['shot-jagerbomb'].pantryOnly).toBe(true);
+    expect(RECIPE_BY_ID['shot-jagerbomb'].ingredientsRu.join(' ')).toMatch(/энергетик/i);
+    expect(RECIPE_BY_ID['shot-oatmeal-cookie'].matchedSpirits).toEqual(['jager']);
+    expect(RECIPE_BY_ID['shot-oatmeal-cookie'].extraAlcohol).toEqual([
+      'Кофейный ликёр',
+      'Айриш крим',
+    ]);
+    expect(RECIPE_BY_ID['shot-b52'].extraAlcohol).toEqual([
+      'Кофейный ликёр',
+      'Айриш крим',
+      'Трипл-сек',
+    ]);
+    expect(RECIPE_BY_ID['shot-b52'].pantryOnly).toBe(false);
+    expect(RECIPE_BY_ID['shot-b52'].category).toBe('Классический шот');
+    expect(RECIPE_BY_ID['shot-pineapple-upside-down-cake'].matchedSpirits).toEqual(['vodka']);
+    expect(RECIPE_BY_ID['shot-pineapple-upside-down-cake'].pantryOnly).toBe(true);
+    expect(RECIPE_BY_ID['shot-kamikaze'].matchedSpirits).toEqual(['vodka']);
+    expect(RECIPE_BY_ID['shot-kamikaze'].pantryOnly).toBe(false);
+    expect(RECIPE_BY_ID['shot-pickleback'].matchedSpirits).toEqual([]);
+    expect(RECIPE_BY_ID['shot-pickleback'].pantryOnly).toBe(false);
+    expect(RECIPE_BY_ID['shot-flaming-sambuca'].methodRu.join(' ')).toMatch(/не пейте горящий/i);
     expect(RECIPE_BY_ID['shot-tequila-salt-lime'].ingredientsRu.join(' ')).toMatch(/текил/i);
     expect(RECIPE_BY_ID['shot-tequila-salt-lime'].category).toBe('Классический шот');
     expect(RECIPE_BY_ID['shot-vodka-lemon'].ingredientsRu.join(' ')).toMatch(/водк/i);
@@ -213,8 +249,8 @@ describe('Каталог IBA', () => {
     expect(translateIngredient('45 ml Bourbon Whiskey')).toBe('45 мл бурбона');
   });
 
-  it('отмечает 13 базовых рецептов IBA и 9 наших без лишних бутылок', () => {
-    expect(PANTRY_RECIPE_COUNT).toBe(22);
+  it('отмечает 13 базовых рецептов IBA и 11 наших без лишних бутылок', () => {
+    expect(PANTRY_RECIPE_COUNT).toBe(24);
     expect(
       RECIPES.filter((recipe) => recipe.pantryOnly)
         .map((recipe) => recipe.id)
@@ -228,6 +264,8 @@ describe('Каталог IBA', () => {
         'author-jager-sour',
         'author-jager-tonic',
         'shot-gin-honey-lemon',
+        'shot-jagerbomb',
+        'shot-pineapple-upside-down-cake',
         'shot-tequila-salt-lime',
         'shot-vodka-lemon',
         'bees-knees',
@@ -270,9 +308,10 @@ describe('Полный каталог и добавленный алкоголь
   });
 
   it('открывает рецепты с ромом, когда добавлен ром', () => {
+    const baseIds = new Set(getAvailableRecipes([]).map((recipe) => recipe.id));
     const available = getAvailableRecipes([custom('Белый ром')]);
-    expect(available.length).toBe(RECIPES.length + 7);
-    const unlocked = available.filter((recipe) => !RECIPES.includes(recipe)).map((r) => r.id);
+    expect(available.length).toBe(baseIds.size + 7);
+    const unlocked = available.filter((recipe) => !baseIds.has(recipe.id)).map((r) => r.id);
     expect(unlocked.sort()).toEqual(
       [
         'cuba-libre',
@@ -298,6 +337,86 @@ describe('Полный каталог и добавленный алкоголь
 
   it('не открывает рецепты, если бутылка закончилась (0 штук)', () => {
     const emptyBottle: CustomSpirit = { ...custom('Белый ром'), bottles: 0 };
-    expect(getAvailableRecipes([emptyBottle])).toHaveLength(RECIPES.length);
+    expect(getAvailableRecipes([emptyBottle]).map((recipe) => recipe.id)).toEqual(
+      getAvailableRecipes([]).map((recipe) => recipe.id),
+    );
+  });
+
+  it('прячет шоты с докупным алкоголем и открывает их после добавления бутылок', () => {
+    const baseIds = getAvailableRecipes([]).map((recipe) => recipe.id);
+    expect(baseIds).toHaveLength(55);
+    const hidden = [
+      'shot-b52',
+      'shot-kamikaze',
+      'shot-blow-job',
+      'shot-baby-guinness',
+      'shot-pickleback',
+      'shot-slippery-nipple',
+      'shot-flaming-sambuca',
+      'shot-oatmeal-cookie',
+      'shot-sake-bomb',
+    ];
+    for (const id of hidden) expect(baseIds).not.toContain(id);
+    for (const id of [
+      'shot-tequila-salt-lime',
+      'shot-vodka-lemon',
+      'shot-gin-honey-lemon',
+      'shot-jagerbomb',
+      'shot-pineapple-upside-down-cake',
+    ]) {
+      expect(baseIds).toContain(id);
+    }
+
+    for (const recipe of AUTHOR_RECIPES) {
+      for (const label of recipe.extraAlcohol) {
+        expect(getCustomSpiritAlcoholKeys(label), `${recipe.id}: ${label}`).not.toHaveLength(0);
+      }
+    }
+
+    const ids = (spirits: CustomSpirit[]) =>
+      getAvailableRecipes(spirits).map((recipe) => recipe.id);
+    expect(getCustomSpiritAlcoholKeys('Айриш крим')).toContain('irish-cream');
+    expect(getCustomSpiritAlcoholKeys('Бейлис')).toContain('irish-cream');
+    expect(getCustomSpiritAlcoholKeys('Куантро')).toContain('orange-liqueur');
+    expect(getCustomSpiritAlcoholKeys('Пиво (лагер)')).toContain('beer');
+    expect(getCustomSpiritAlcoholKeys('Ginger Beer')).not.toContain('beer');
+    expect(getCustomSpiritAlcoholKeys('Айриш крим')).not.toContain('whiskey');
+
+    const onlyIrish = ids([custom('Айриш крим')]);
+    expect(onlyIrish).not.toContain('shot-blow-job');
+    expect(onlyIrish).not.toContain('shot-oatmeal-cookie');
+
+    const coffeeAndIrish = ids([custom('Кофейный ликёр'), custom('Айриш крим')]);
+    expect(coffeeAndIrish).toEqual(expect.arrayContaining([
+      'shot-blow-job',
+      'shot-baby-guinness',
+      'shot-oatmeal-cookie',
+    ]));
+    expect(coffeeAndIrish).not.toContain('shot-b52');
+    expect(coffeeAndIrish).not.toContain('shot-kamikaze');
+
+    const plusOrange = ids([
+      custom('Кофейный ликёр'),
+      custom('Бейлис'),
+      custom('Куантро'),
+    ]);
+    expect(plusOrange).toEqual(expect.arrayContaining(['shot-b52', 'shot-kamikaze']));
+    const unlockedB52 = getAvailableRecipes([
+      custom('Кофейный ликёр'),
+      custom('Бейлис'),
+      custom('Куантро'),
+    ]).find((recipe) => recipe.id === 'shot-b52');
+    expect(unlockedB52?.pantryOnly).toBe(true);
+    expect(unlockedB52?.extraAlcohol).toEqual([]);
+
+    expect(ids([custom('Самбука')])).toContain('shot-flaming-sambuca');
+    expect(ids([custom('Самбука')])).not.toContain('shot-slippery-nipple');
+    expect(ids([custom('Самбука'), custom('Айриш крим')])).toContain('shot-slippery-nipple');
+    expect(ids([custom('Бурбон')])).toContain('shot-pickleback');
+    expect(ids([custom('Саке')])).not.toContain('shot-sake-bomb');
+    expect(ids([custom('Саке'), custom('Пиво')])).toContain('shot-sake-bomb');
+
+    const emptyIrish: CustomSpirit = { ...custom('Айриш крим'), bottles: 0 };
+    expect(ids([custom('Кофейный ликёр'), emptyIrish])).not.toContain('shot-blow-job');
   });
 });

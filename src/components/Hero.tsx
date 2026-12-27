@@ -71,9 +71,9 @@ export function Hero({
             {pluralRu(curatedIbaCount, 'рецепт', 'рецепта', 'рецептов')} IBA с вашей полки,{' '}
             {authorCocktailCount}{' '}
             {pluralRu(authorCocktailCount, 'авторский коктейль', 'авторских коктейля', 'авторских коктейлей')}{' '}
-            и {shotCount} {pluralRu(shotCount, 'шот', 'шота', 'шотов')}: с Ягером, текилой,
-            джином и водкой{extraText}. В запасе — все {ibaCatalogCount} рецепта IBA: добавьте
-            новый алкоголь, и подходящие коктейли откроются сами.
+            и {shotCount} {pluralRu(shotCount, 'шот', 'шота', 'шотов')} — с Ягером, текилой,
+            джином, водкой и не только{extraText}. В запасе — все {ibaCatalogCount} рецепта IBA:
+            добавьте новый алкоголь, и подходящие коктейли откроются сами.
           </p>
           <div className="hero__actions">
             <a className="button button--gold" href="#catalog">

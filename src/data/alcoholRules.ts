@@ -57,6 +57,7 @@ export const ALCOHOL_RULES: AlcoholRule[] = [
     label: 'Виски',
     ingredients: [/whisk(?:e)?y/i],
     namePattern: /виски|whisk(?:e)?y|бурбон|bourbon|скотч|scotch|irish|ирланд|рай|rye/,
+    nameExclude: /cream|крим|лик[её]р/,
   },
   {
     id: 'brandy',
@@ -89,7 +90,7 @@ export const ALCOHOL_RULES: AlcoholRule[] = [
     label: 'Апельсиновый ликёр',
     ingredients: [/cointreau|triple sec|curacao|grand marnier/i],
     namePattern:
-      /трипл|cоintreau|cointreau|курасао|curacao|гранд.?марнье|grand marnier|апельсиновый лик[её]р|orange liqueur|трипл.?сек/,
+      /трипл|cointreau|куантро|курасао|curacao|гранд.?марнье|grand marnier|апельсиновый лик[её]р|orange liqueur|трипл.?сек/,
   },
   {
     id: 'coffee-liqueur',
@@ -176,6 +177,32 @@ export const ALCOHOL_RULES: AlcoholRule[] = [
     label: 'Амаретто',
     ingredients: [/amaretto/i],
     namePattern: /амаретто|amaretto/,
+  },
+  {
+    id: 'irish-cream',
+    label: 'Айриш крим (Baileys)',
+    ingredients: [/irish cream|baileys/i],
+    namePattern: /айриш|бейли[сз]|baileys?|irish cream|ирландск.*лик[её]р/,
+  },
+  {
+    id: 'sambuca',
+    label: 'Самбука',
+    ingredients: [/sambuca/i],
+    namePattern: /самбук|sambuca/,
+  },
+  {
+    id: 'sake',
+    label: 'Саке',
+    ingredients: [/\bsake\b/i],
+    namePattern: /саке|\bsake\b/,
+  },
+  {
+    id: 'beer',
+    label: 'Пиво',
+    ingredients: [/\b(?:beer|lager|ale)\b/i],
+    namePattern: /пиво|пивн|лагер|beer|lager|\bale\b/,
+    nameExclude: /ginger|имбир/,
+    excludeIngredient: /ginger|имбир/i,
   },
   {
     id: 'frangelico',
@@ -318,6 +345,15 @@ export function getCoveredAlcoholKeys(customSpirits: CustomSpirit[]): Set<string
     for (const key of getCustomSpiritAlcoholKeys(spirit.name)) covered.add(key);
   }
   return covered;
+}
+
+/** Ключи алкоголя для списка покупок вроде «Кофейный ликёр» или «Самбука». */
+export function getAlcoholKeysFromLabels(labels: string[]): string[] {
+  const keys = new Set<string>();
+  for (const label of labels) {
+    for (const key of getCustomSpiritAlcoholKeys(label)) keys.add(key);
+  }
+  return [...keys];
 }
 
 export function ruleLabel(key: string): string {

@@ -49,6 +49,53 @@
     <https://commons.wikimedia.org/wiki/File:Chupitos_de_aguardiente.jpg>.
     На исходном фото — шоты агуардиенте, а не джин: оно используется как
     иллюстрация, а не как точное фото авторского рецепта.
+- Ещё 11 классических шотов — **Б-52**, **Камикадзе**, **Блоу-джоб**,
+  **Бэби Гиннесс**, **Ягербомб**, **«Ананасовый перевёртыш»**, **Пиклбэк**,
+  **«Скользкий сосок»**, **Самбука фламбе**, **«Овсяное печенье»** и
+  **Саке-бомб** — собраны как домашние версии популярных баровых рецептов и
+  не входят в каталог IBA. Их фотографии взяты с Wikimedia Commons,
+  кадрированы и сохранены в `public/images/author/shot-*.webp`:
+  - Б-52 — «B-52 Splash» пользователя JD,
+    [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/),
+    <https://commons.wikimedia.org/wiki/File:B-52_Splash.jpg>;
+  - Камикадзе — «Shot Kamikaze» пользователя pandrinkowiec,
+    [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+    <https://commons.wikimedia.org/wiki/File:Shot_Kamikaze.jpg>;
+  - Блоу-джоб — «Grenadine Blow job shot» пользователя VivaLaPinateria,
+    [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
+    <https://commons.wikimedia.org/wiki/File:Grenadine_Blow_job_shot.jpg>;
+  - Бэби Гиннесс — «Baby Guinness» пользователя Brian Child,
+    [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/),
+    <https://commons.wikimedia.org/wiki/File:Baby_Guinness.jpg>;
+  - Ягербомб — «Jagerbomb» пользователя ScottMacGregor1985,
+    общественное достояние,
+    <https://commons.wikimedia.org/wiki/File:Jagerbomb.jpg>;
+  - «Ананасовый перевёртыш» — «Pineapple Upside-Down Cake Shot» пользователя
+    Will Shenton, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/),
+    <https://commons.wikimedia.org/wiki/File:Pineapple_Upside-Down_Cake_Shot.jpg>;
+  - Пиклбэк — «Pickleback» пользователя Derek Clark,
+    [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/),
+    <https://commons.wikimedia.org/wiki/File:Pickleback.jpg>;
+  - «Скользкий сосок» — «Slippery Nipple» пользователя Squelle,
+    общественное достояние,
+    <https://commons.wikimedia.org/wiki/File:Slippery_Nipple.jpg>;
+  - Самбука фламбе — «Flaming Sambuca con la mosca» пользователя
+    Twentyfour Students,
+    [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/),
+    <https://commons.wikimedia.org/wiki/File:Flaming_Sambuca_con_la_mosca.jpg>;
+  - «Овсяное печенье» — «Oatmeal cookie shot and cookies close» пользователя
+    Personal Creations, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/),
+    <https://commons.wikimedia.org/wiki/File:Oatmeal_cookie_shot_and_cookies_close_(28414253973).jpg>;
+  - Саке-бомб — «Sake bomb foamy single» пользователя Marcelo Teson,
+    [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/),
+    <https://commons.wikimedia.org/wiki/File:Sake_bomb_foamy_single.jpg>.
+  Фотографии подобраны по внешнему виду и служат иллюстрациями: например, для
+  Блоу-джоба использован вариант с гренадином, а к «Овсяному печенью» поданы
+  печенья. Самбуку фламбе готовьте только с соблюдением правил пожарной
+  безопасности и никогда не пейте горящий напиток. В каталоге эти шоты
+  появляются только после добавления на полку всех необходимых ингредиентов;
+  фотографии и рецепты при этом остаются иллюстрациями, а не точными фото
+  приготовленного напитка.
 - Названия коктейлей, состав, способ приготовления и фотографии принадлежат
   IBA и их авторам. Фотографии не копируются в репозиторий, а загружаются в
   браузере с сайта IBA по исходным URL. Код сайта не предоставляет прав на
