@@ -11,12 +11,14 @@ import { GLASS_LABELS } from '../data/recipeMeta';
 import { SPIRIT_BY_ID } from '../data/spirits';
 import { isTargetSpiritIngredient } from '../lib/ingredients';
 import type { Recipe } from '../types';
+import { LikerNames } from './LikerNames';
 import { LikeButton } from './LikeButton';
 
 interface RecipeDialogProps {
   recipe: Recipe | null;
   liked: boolean;
   likeCount: number;
+  likers: string[];
   onClose: () => void;
   onToggleLike: (id: string) => void;
 }
@@ -25,6 +27,7 @@ export function RecipeDialog({
   recipe,
   liked,
   likeCount,
+  likers,
   onClose,
   onToggleLike,
 }: RecipeDialogProps) {
@@ -124,6 +127,11 @@ export function RecipeDialog({
                 ))}
               </div>
             </div>
+            <LikerNames
+              names={likers}
+              className="recipe-modal__likers"
+              alwaysShow
+            />
 
             <dl className="recipe-modal__facts">
               <div>

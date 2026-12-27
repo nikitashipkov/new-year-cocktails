@@ -23,6 +23,15 @@ describe('Подсчёт общих лайков', () => {
     expect(counts.recipeCounts.get('margarita')).toBe(2);
     expect(counts.recipeCounts.get('negroni')).toBeUndefined();
     expect(counts.spiritCounts).toEqual({ tequila: 1, gin: 1, jager: 0, vodka: 1 });
+    expect(Object.fromEntries(counts.recipeLikers)).toEqual({
+      'black-russian': ['Аня'],
+      margarita: ['Аня', 'Боря'],
+    });
+    expect(counts.spiritLikers).toEqual({
+      vodka: ['Аня'],
+      tequila: ['Аня'],
+      gin: ['Боря'],
+    });
   });
 
   it('в облачном режиме заменяет вклад активного пользователя оптимистичным состоянием', () => {
@@ -55,12 +64,23 @@ describe('Подсчёт общих лайков', () => {
       vodka: 0,
       'custom:rum-1': 1,
     });
+    expect(Object.fromEntries(counts.recipeLikers)).toEqual({
+      margarita: ['Боря', 'Аня'],
+      negroni: ['Боря', 'Вера', 'Аня'],
+    });
+    expect(counts.spiritLikers).toEqual({
+      gin: ['Боря'],
+      'custom:rum-1': ['Вера'],
+      tequila: ['Аня'],
+    });
   });
 
   it('не падает без активного профиля и без строк', () => {
     const empty = countLikesShared([], 'u-anya', undefined);
     expect(empty.recipeCounts.size).toBe(0);
     expect(empty.spiritCounts).toEqual({ tequila: 0, gin: 0, jager: 0, vodka: 0 });
+    expect(empty.recipeLikers.size).toBe(0);
+    expect(empty.spiritLikers).toEqual({});
   });
 
   it('учитывает лайки своих бутылок локально и в общем облаке', () => {

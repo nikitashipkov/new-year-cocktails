@@ -158,7 +158,7 @@ export function Header({
             aria-label={
               hasNamedProfile
                 ? `Профиль: ${displayName}. Изменить имя`
-                : 'Ввести имя, это необязательно'
+                : 'Ввести имя'
             }
           >
             {hasNamedProfile ? (

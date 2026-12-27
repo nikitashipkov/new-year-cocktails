@@ -40,6 +40,7 @@ import {
 } from './lib/storage';
 import { buildTools } from './lib/tools';
 import type {
+  LikeKind,
   PartySettings,
   Profile,
   Profiles,
@@ -53,8 +54,35 @@ interface ToastState {
   message: string;
 }
 
+interface PendingLike {
+  kind: LikeKind;
+  id: string;
+  liked: boolean;
+}
+
 function emptyProfile(name: string): Profile {
   return { name, likedRecipes: [], likedSpirits: [] };
+}
+
+function applyPendingLike(profile: Profile, pending: PendingLike): Profile {
+  if (pending.kind === 'recipe') {
+    const liked = profile.likedRecipes.includes(pending.id);
+    if (pending.liked === liked) return profile;
+    return {
+      ...profile,
+      likedRecipes: pending.liked
+        ? [...profile.likedRecipes, pending.id]
+        : profile.likedRecipes.filter((id) => id !== pending.id),
+    };
+  }
+  const liked = profile.likedSpirits.includes(pending.id);
+  if (pending.liked === liked) return profile;
+  return {
+    ...profile,
+    likedSpirits: pending.liked
+      ? [...profile.likedSpirits, pending.id]
+      : profile.likedSpirits.filter((id) => id !== pending.id),
+  };
 }
 
 export default function App() {
@@ -65,6 +93,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(() => loadTheme());
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [pendingLike, setPendingLike] = useState<PendingLike | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastCounter = useRef(0);
   const importHandled = useRef(false);
@@ -141,7 +170,9 @@ export default function App() {
 
   const activeProfile = activeKey === GUEST_KEY ? profiles[GUEST_KEY] : profiles[activeKey];
   const displayName = activeProfile?.name || 'Гость';
-  const hasNamedProfile = Boolean(displayName && displayName !== 'Гость');
+  const hasNamedProfile = Boolean(
+    displayName && displayName.toLocaleLowerCase('ru-RU') !== 'гость',
+  );
   const myLikedRecipes = activeProfile?.likedRecipes ?? [];
   const myLikedSpirits = activeProfile?.likedSpirits ?? [];
 
@@ -153,11 +184,18 @@ export default function App() {
         : null,
     [cloud.cloudReady, cloud.activeUserId, cloud.rows, activeProfile],
   );
-  const { recipeCounts: recipeLikeCounts, spiritCounts: spiritLikes } =
-    cloudCounts ?? localCounts;
+  const {
+    recipeCounts: recipeLikeCounts,
+    spiritCounts: spiritLikes,
+    recipeLikers,
+    spiritLikers,
+  } = cloudCounts ?? localCounts;
   const selectedLikeCount = selectedRecipe
     ? (recipeLikeCounts.get(selectedRecipe.id) ?? 0)
     : 0;
+  const selectedLikers = selectedRecipe
+    ? (recipeLikers.get(selectedRecipe.id) ?? [])
+    : [];
 
   const availableRecipes = useMemo(
     () => getAvailableRecipes(party.customSpirits),
@@ -188,17 +226,20 @@ export default function App() {
   const alcohol = calculateAlcohol(party);
   const ice = calculateIce(party);
 
-  const toggleRecipeLike = (recipeId: string) => {
+  const requestLike = (kind: LikeKind, id: string) => {
     const current =
       profiles[activeKey] ??
       emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
-    const liked = current.likedRecipes.includes(recipeId);
-    const updated: Profile = {
-      ...current,
-      likedRecipes: liked
-        ? current.likedRecipes.filter((id) => id !== recipeId)
-        : [...current.likedRecipes, recipeId],
-    };
+    const liked =
+      kind === 'recipe'
+        ? current.likedRecipes.includes(id)
+        : current.likedSpirits.includes(id);
+    if (!hasNamedProfile) {
+      setPendingLike({ kind, id, liked: !liked });
+      setProfileOpen(true);
+      return;
+    }
+    const updated = applyPendingLike(current, { kind, id, liked: !liked });
     setProfiles((previous) => ({
       ...previous,
       [activeKey]: updated,
@@ -206,23 +247,8 @@ export default function App() {
     cloud.pushProfile(activeKey, updated);
   };
 
-  const toggleSpiritLike = (spiritId: string) => {
-    const current =
-      profiles[activeKey] ??
-      emptyProfile(activeKey === GUEST_KEY ? 'Гость' : displayName);
-    const liked = current.likedSpirits.includes(spiritId);
-    const updated: Profile = {
-      ...current,
-      likedSpirits: liked
-        ? current.likedSpirits.filter((id) => id !== spiritId)
-        : [...current.likedSpirits, spiritId],
-    };
-    setProfiles((previous) => ({
-      ...previous,
-      [activeKey]: updated,
-    }));
-    cloud.pushProfile(activeKey, updated);
-  };
+  const toggleRecipeLike = (recipeId: string) => requestLike('recipe', recipeId);
+  const toggleSpiritLike = (spiritId: string) => requestLike('spirit', spiritId);
 
   const addCustomSpirit = (input: CustomSpiritInput) => {
     const spirit = {
@@ -241,46 +267,61 @@ export default function App() {
 
   const saveProfileName = (rawName: string) => {
     const name = normalizeName(rawName);
-    const nextKey = profileKeyForName(name);
-    if (nextKey === activeKey) {
-      const nextName = name || 'Гость';
-      const current = profiles[activeKey] ?? emptyProfile(nextName);
-      if (current.name !== nextName) {
-        const updated = { ...current, name: nextName };
-        setProfiles((previous) => ({ ...previous, [activeKey]: updated }));
-        cloud.pushProfile(activeKey, updated);
-      }
-      notify(name ? `Привет, ${name}! Имя сохранено.` : 'Продолжаем без имени.');
+    if (!name || name.toLocaleLowerCase('ru-RU') === 'гость') {
+      notify('Введите имя, отличное от «Гость», чтобы ставить лайки.');
       return;
     }
+    const nextKey = profileKeyForName(name);
+    const pending = pendingLike;
 
     const existingProfile = profiles[nextKey];
-    if (activeKey === GUEST_KEY && name && !existingProfile) {
+    if (activeKey === GUEST_KEY && !existingProfile) {
       cloud.transferGuestSession(nextKey);
     }
 
-    setProfiles((previous) => {
-      const next = { ...previous };
-      const existing = next[nextKey];
-      if (!name) {
-        next[GUEST_KEY] = next[GUEST_KEY] ?? emptyProfile('Гость');
-        return next;
-      }
-      if (!existing) {
-        const guest = previous[GUEST_KEY];
-        next[nextKey] = {
-          name,
-          likedRecipes: guest?.likedRecipes ?? [],
-          likedSpirits: guest?.likedSpirits ?? [],
-        };
-        if (activeKey === GUEST_KEY && guest) {
+    let nextProfile: Profile;
+    if (existingProfile) {
+      nextProfile = { ...existingProfile, name };
+    } else {
+      const guest = activeKey === GUEST_KEY ? profiles[GUEST_KEY] : undefined;
+      nextProfile = {
+        name,
+        likedRecipes: guest?.likedRecipes ?? [],
+        likedSpirits: guest?.likedSpirits ?? [],
+      };
+    }
+    if (pending) nextProfile = applyPendingLike(nextProfile, pending);
+
+    const shouldClearGuest = activeKey === GUEST_KEY && !existingProfile;
+    if (nextKey === activeKey) {
+      const updated = nextProfile;
+      setProfiles((previous) => ({ ...previous, [activeKey]: updated }));
+      cloud.pushProfile(activeKey, updated);
+    } else {
+      setProfiles((previous) => {
+        const next = { ...previous, [nextKey]: nextProfile };
+        if (shouldClearGuest && previous[GUEST_KEY]) {
           next[GUEST_KEY] = emptyProfile('Гость');
         }
-      }
-      return next;
-    });
-    setActiveKey(nextKey);
-    notify(name ? `Привет, ${name}! Лайки теперь сохраняются под вашим именем.` : 'Продолжаем как гость.');
+        return next;
+      });
+      setActiveKey(nextKey);
+      cloud.pushProfile(nextKey, nextProfile);
+    }
+    if (pending) setPendingLike(null);
+
+    if (pending) {
+      notify(pending.liked ? `${name}, лайк поставлен!` : `${name}, лайк убран!`);
+    } else if (nextKey === activeKey) {
+      notify(`Привет, ${name}! Имя сохранено.`);
+    } else {
+      notify(`Привет, ${name}! Лайки теперь сохраняются под вашим именем.`);
+    }
+  };
+
+  const closeProfileDialog = () => {
+    setProfileOpen(false);
+    setPendingLike(null);
   };
 
   const shareVote = async () => {
@@ -354,6 +395,7 @@ export default function App() {
           recipes={availableRecipes}
           likedSpirits={myLikedSpirits}
           spiritLikes={spiritLikes}
+          spiritLikers={spiritLikers}
           onToggleSpirit={toggleSpiritLike}
           onAddCustomSpirit={addCustomSpirit}
         />
@@ -363,6 +405,7 @@ export default function App() {
           profiles={profiles}
           activeProfileKey={activeKey}
           recipeLikeCounts={recipeLikeCounts}
+          recipeLikers={recipeLikers}
           cloudEnabled={cloud.enabled}
           cloudStatus={cloud.status}
           onToggleRecipe={toggleRecipeLike}
@@ -386,6 +429,7 @@ export default function App() {
         recipe={selectedRecipe}
         liked={selectedRecipe ? myLikedRecipes.includes(selectedRecipe.id) : false}
         likeCount={selectedLikeCount}
+        likers={selectedLikers}
         onClose={() => setSelectedRecipe(null)}
         onToggleLike={toggleRecipeLike}
       />
@@ -393,7 +437,8 @@ export default function App() {
         open={profileOpen}
         currentName={displayName}
         hasNamedProfile={hasNamedProfile}
-        onClose={() => setProfileOpen(false)}
+        forLike={pendingLike !== null}
+        onClose={closeProfileDialog}
         onSave={saveProfileName}
         syncEnabled={cloud.enabled}
       />

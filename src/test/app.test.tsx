@@ -26,31 +26,46 @@ function resultsLine(): string {
 }
 
 describe('Профиль и лайки', () => {
-  it('даёт поставить лайк без имени, а потом переносит голоса в именной профиль', async () => {
+  it('требует имя перед первым лайком и подписывает им коктейли и напитки', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
 
-    expect(screen.getByRole('button', { name: 'Ввести имя, это необязательно' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Ввести имя' })).toBeVisible();
     await user.click(
       screen.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }),
     );
     expect(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/1 коктейль · 0 напитков в избранном/)).toBeInTheDocument();
+      await screen.findByRole('dialog', { name: 'Как вас зовут?' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }),
+    ).toHaveAttribute('aria-pressed', 'false');
 
-    await saveProfileName(user, 'Аня');
+    await user.click(screen.getByRole('button', { name: 'Сохранить имя и лайкнуть' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Введите имя, чтобы поставить лайк.');
+
+    await user.type(screen.getByLabelText('Ваше имя'), 'Гость');
+    await user.click(screen.getByRole('button', { name: 'Сохранить имя и лайкнуть' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Имя «Гость» зарезервировано');
+
+    await user.clear(screen.getByLabelText('Ваше имя'));
+    await user.type(screen.getByLabelText('Ваше имя'), 'Аня');
+    await user.click(screen.getByRole('button', { name: 'Сохранить имя и лайкнуть' }));
+
     expect(
       await screen.findByRole('button', { name: 'Профиль: Аня. Изменить имя' }),
     ).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
     ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Лайкнули:/)).toHaveTextContent('Лайкнули: Аня');
+    expect(screen.getByText(/1 коктейль · 0 напитков в избранном/)).toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', { name: 'Поставить лайк напитку Текила' }),
     );
     expect(screen.getByText(/1 коктейль · 1 напиток в избранном/)).toBeInTheDocument();
+    expect(screen.getByText(/Нравится:/)).toHaveTextContent('Нравится: Аня');
 
     await waitFor(() => {
       expect(window.localStorage.getItem(STORAGE_KEYS.profiles)).toContain('Аня');
@@ -68,6 +83,8 @@ describe('Профиль и лайки', () => {
     expect(
       screen.getByRole('button', { name: 'Убрать лайк с напитка Текила' }),
     ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Лайкнули:/)).toHaveTextContent('Лайкнули: Аня');
+    expect(screen.getByText(/Нравится:/)).toHaveTextContent('Нравится: Аня');
   });
 
   it('ведёт независимые профили на одном устройстве', async () => {
@@ -110,17 +127,10 @@ describe('Профиль и лайки', () => {
     const user = userEvent.setup();
     render(<App />);
 
+    await saveProfileName(user, 'Аня');
     await user.click(
       screen.getByRole('button', { name: 'Поставить лайк коктейлю «Негрони»' }),
     );
-    expect(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Негрони»' }),
-    ).toHaveTextContent('1');
-
-    await saveProfileName(user, 'Аня');
-    expect(
-      await screen.findByRole('button', { name: 'Профиль: Аня. Изменить имя' }),
-    ).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Убрать лайк с коктейля «Негрони»' }),
     ).toHaveTextContent('1');
@@ -136,6 +146,7 @@ describe('Профиль и лайки', () => {
       name: 'Убрать лайк с коктейля «Негрони»',
     });
     expect(likedByBoth).toHaveTextContent('2');
+    expect(screen.getByText(/Лайкнули:/)).toHaveTextContent('Лайкнули: Аня, Боря');
   });
 });
 
@@ -354,6 +365,7 @@ describe('Каталог коктейлей', () => {
   it('открывает рецепт, показывает состав и закрывает окно', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await saveProfileName(user, 'Аня');
 
     await user.click(
       screen.getByRole('button', { name: 'Открыть рецепт «Чёрный русский»' }),
@@ -363,6 +375,7 @@ describe('Каталог коктейлей', () => {
     expect(within(dialog).getByText('20 мл кофейного ликёра')).toBeInTheDocument();
     expect(within(dialog).getByText('Что докупить из алкоголя')).toBeInTheDocument();
     expect(within(dialog).getByText('Кофейный ликёр.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Пока никто не лайкнул')).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /Открыть оригинал на IBA World/ })).toHaveAttribute(
       'href',
       'https://iba-world.com/iba-cocktail/black-russian/',
@@ -376,6 +389,7 @@ describe('Каталог коктейлей', () => {
     expect(
       within(dialog).getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
     ).toHaveTextContent('1');
+    expect(within(dialog).getByText(/Лайкнули:/)).toHaveTextContent('Лайкнули: Аня');
 
     await user.click(within(dialog).getByRole('button', { name: 'Закрыть рецепт' }));
     await waitFor(() => {
@@ -388,6 +402,7 @@ describe('Каталог коктейлей', () => {
   it('собирает список покупок по лайкам и убирает купленное', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await saveProfileName(user, 'Аня');
     const shopping = () => within(document.getElementById('shopping-list') as HTMLElement);
 
     expect(
@@ -519,6 +534,7 @@ describe('Калькулятор и приборы', () => {
   it('добавляет свой алкоголь на полку, учитывает его в расчётах и позволяет убрать', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
+    await saveProfileName(user, 'Аня');
 
     await user.click(screen.getByRole('button', { name: 'Добавить ещё алкоголь' }));
     expect(
@@ -558,6 +574,7 @@ describe('Калькулятор и приборы', () => {
     expect(
       screen.getByRole('button', { name: 'Убрать лайк с напитка Ром' }),
     ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Нравится:/)).toHaveTextContent('Нравится: Аня');
 
     await user.click(calculator.getByText('Уточнить бутылки, объём и крепость'));
     const customVolume = calculator.getByLabelText('Ром: объём бутылки в миллилитрах');
@@ -574,6 +591,7 @@ describe('Калькулятор и приборы', () => {
     expect(
       await screen.findByRole('button', { name: 'Убрать лайк с напитка Ром' }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Нравится:/)).toHaveTextContent('Нравится: Аня');
 
     const nextCalculator = within(document.getElementById('calculator') as HTMLElement);
     expect(nextCalculator.getByText('800 мл')).toBeInTheDocument();
@@ -625,6 +643,14 @@ describe('Обмен выбором между друзьями', () => {
     expect(
       screen.getByRole('button', { name: 'Убрать лайк с напитка Текила' }),
     ).toBeInTheDocument();
+    expect(screen.getAllByText(/Лайкнули:/)).toHaveLength(2);
+    for (const line of screen.getAllByText(/Лайкнули:/)) {
+      expect(line).toHaveTextContent('Лайкнули: Аня');
+    }
+    expect(screen.getAllByText(/Нравится:/)).toHaveLength(2);
+    for (const line of screen.getAllByText(/Нравится:/)) {
+      expect(line).toHaveTextContent('Нравится: Аня');
+    }
     expect(window.location.hash).toBe('');
 
     const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.profiles) ?? '{}');
@@ -654,6 +680,14 @@ describe('Обмен выбором между друзьями', () => {
     await user.click(
       screen.getByRole('button', { name: 'Поставить лайк напитку Джин' }),
     );
+    const nameDialog = await screen.findByRole('dialog', { name: 'Как вас зовут?' });
+    await user.type(within(nameDialog).getByLabelText('Ваше имя'), 'Аня');
+    await user.click(
+      within(nameDialog).getByRole('button', { name: 'Сохранить имя и лайкнуть' }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Убрать лайк с напитка Джин' }),
+    ).toHaveAttribute('aria-pressed', 'true');
     await user.click(screen.getByRole('button', { name: 'Поделиться выбором' }));
 
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));

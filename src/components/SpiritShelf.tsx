@@ -15,6 +15,7 @@ import type {
   SpiritId,
 } from '../types';
 import { BottleArt } from './BottleArt';
+import { LikerNames } from './LikerNames';
 import { LikeButton } from './LikeButton';
 
 const CUSTOM_PALETTES: SpiritId[] = ['tequila', 'gin', 'jager', 'vodka'];
@@ -53,6 +54,7 @@ interface SpiritShelfProps {
   recipes: Recipe[];
   likedSpirits: string[];
   spiritLikes: Record<string, number>;
+  spiritLikers: Record<string, string[]>;
   onToggleSpirit: (id: string) => void;
   onAddCustomSpirit: (input: CustomSpiritInput) => void;
 }
@@ -63,6 +65,7 @@ export function SpiritShelf({
   recipes,
   likedSpirits,
   spiritLikes,
+  spiritLikers,
   onToggleSpirit,
   onAddCustomSpirit,
 }: SpiritShelfProps) {
@@ -338,6 +341,11 @@ export function SpiritShelf({
 
                 <p className="spirit-card__description">{spirit.description}</p>
                 <p className="spirit-card__note">{spirit.note}</p>
+                <LikerNames
+                  names={spiritLikers[spirit.id] ?? []}
+                  prefix="Нравится"
+                  className="spirit-card__likers"
+                />
 
                 <div className="spirit-card__footer">
                   <span className="spirit-card__recipes">
@@ -396,6 +404,11 @@ export function SpiritShelf({
                   Своя позиция · {formatLiters(spirit.volumeMl, 2)} в бутылке. Количество, объём и
                   крепость можно изменить в калькуляторе.
                 </p>
+                <LikerNames
+                  names={spiritLikers[spirit.id] ?? []}
+                  prefix="Нравится"
+                  className="spirit-card__likers"
+                />
 
                 <div className="spirit-card__footer">
                   <span className="spirit-card__recipes">

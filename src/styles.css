@@ -1713,6 +1713,61 @@ main,
   font-size: 12px;
 }
 
+/* Кто поставил лайк */
+
+.liker-names {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.liker-names svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--holiday-red);
+  opacity: 0.9;
+}
+
+.liker-names span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.liker-names b {
+  color: var(--text-soft);
+  font-weight: 750;
+}
+
+.recipe-card__likers {
+  margin: -4px 0 12px;
+}
+
+.spirit-card__likers {
+  margin: 10px 0 12px;
+}
+
+.recipe-modal__likers {
+  margin: -6px 0 17px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #b6c0b7;
+  font-size: 11.5px;
+}
+
+.recipe-modal__likers svg {
+  color: #ef8b7e;
+}
+
+.recipe-modal__likers b {
+  color: #f5f0e6;
+}
+
 /* Каталог */
 
 .catalog-section {
@@ -4417,6 +4472,19 @@ dialog::backdrop {
 .profile-form input:focus {
   border-color: #a8733d;
   box-shadow: 0 0 0 4px rgba(168, 115, 61, 0.14);
+}
+
+.profile-form input[aria-invalid='true'] {
+  border-color: #b83f3c;
+  box-shadow: 0 0 0 4px rgba(184, 63, 60, 0.12);
+}
+
+.profile-form__error {
+  margin: 8px 0 0;
+  color: #9b2f31;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.45;
 }
 
 .profile-form__actions {

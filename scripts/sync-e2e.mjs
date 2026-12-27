@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Интеграционная проверка общей синхронизации на реальном Supabase:
- * два независимых браузерных контекста, лайк → Realtime → второй браузер,
- * перенос гостевой сессии при вводе имени, перезагрузка и удаление лайка.
+ * два независимых браузерных контекста, обязательное имя перед лайком,
+ * подпись лайков и Realtime → второй браузер, перезагрузка и удаление лайка.
  *
  * Требует запущенный preview: `npm run preview -- --port 4174 --bypass-lock`.
  */
@@ -104,21 +104,47 @@ async function waitForButton(page, label, timeout = 12_000) {
   );
 }
 
-async function saveName(page, name) {
-  await page.getByRole('button', { name: /Ввести имя|Профиль: .* Изменить имя/ }).click();
-  const input = page.getByLabel('Ваше имя');
-  await input.waitFor({ state: 'visible' });
-  await input.fill(name);
-  await page.getByRole('button', { name: 'Сохранить имя' }).click();
+async function like(page, label) {
+  const button = page.getByRole('button', { name: label, exact: true });
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+}
+
+async function likeWithRequiredName(page, label, name) {
+  await like(page, label);
+  const dialog = page.getByRole('dialog', { name: 'Как вас зовут?' });
+  await dialog.waitFor({ state: 'visible' });
+  await dialog.getByLabel('Ваше имя').fill(name);
+  await dialog.getByRole('button', { name: 'Сохранить имя и лайкнуть' }).click();
   await page.getByRole('button', { name: `Профиль: ${name}. Изменить имя` }).waitFor({
     state: 'visible',
   });
 }
 
-async function like(page, label) {
-  const button = page.getByRole('button', { name: label, exact: true });
-  await button.scrollIntoViewIfNeeded();
-  await button.click();
+async function waitRecipeLiker(page, title, name, present = true, timeout = 12_000) {
+  await page.waitForFunction(
+    ({ targetTitle, targetName, expected }) =>
+      [...document.querySelectorAll('.recipe-card')].some((card) => {
+        if (card.querySelector('h3')?.textContent !== targetTitle) return false;
+        const hasName = card.querySelector('.liker-names')?.textContent?.includes(targetName);
+        return Boolean(hasName) === expected;
+      }),
+    { targetTitle: title, targetName: name, expected: present },
+    { timeout },
+  );
+}
+
+async function waitSpiritLiker(page, title, name, present = true, timeout = 12_000) {
+  await page.waitForFunction(
+    ({ targetTitle, targetName, expected }) =>
+      [...document.querySelectorAll('.spirit-card')].some((card) => {
+        if (card.querySelector('h3')?.textContent !== targetTitle) return false;
+        const hasName = card.querySelector('.liker-names')?.textContent?.includes(targetName);
+        return Boolean(hasName) === expected;
+      }),
+    { targetTitle: title, targetName: name, expected: present },
+    { timeout },
+  );
 }
 
 const MARGARITA_ADD = 'Поставить лайк коктейлю «Маргарита»';
@@ -140,28 +166,32 @@ try {
   await Promise.all([waitOnline(pageA), waitOnline(pageB)]);
   mark('Оба браузера подключились к общим лайкам');
 
-  // 1. Гость в браузере A ставит лайк, браузер B получает его по Realtime.
+  // 1. Без имени лайк не ставится: A вводит имя и сразу лайкает Маргариту.
   await like(pageA, MARGARITA_ADD);
+  await pageA.getByRole('dialog', { name: 'Как вас зовут?' }).waitFor({ state: 'visible' });
+  await pageA.getByLabel('Ваше имя').fill('Тест-Аня');
+  await pageA.getByRole('button', { name: 'Сохранить имя и лайкнуть' }).click();
   await waitCount(pageA, MARGARITA_REMOVE, 1);
   const startedAt = Date.now();
   await waitCount(pageB, MARGARITA_ADD, 1);
-  mark(`Realtime: лайк гостя дошёл до второго браузера за ${Date.now() - startedAt} мс`);
+  await waitRecipeLiker(pageB, 'Маргарита', 'Тест-Аня');
+  mark(`Realtime: подписанный лайк дошёл до второго браузера за ${Date.now() - startedAt} мс`);
 
-  // 2. A вводит имя: гостевая сессия должна перенестись без задвоения счётчика.
-  await saveName(pageA, 'Тест-Аня');
+  // 2. Имя и подпись лайка сохраняются после перезагрузки без задвоения счётчика.
   await waitOnline(pageA);
   await waitCount(pageA, MARGARITA_REMOVE, 1);
   await pageA.waitForTimeout(900);
   await waitCount(pageB, MARGARITA_ADD, 1);
-  mark('Имя после гостевого лайка: сессия перенесена, счётчик остался 1');
+  mark('Подпись лайка сохранена, счётчик остался 1');
 
-  // 3. B вводит имя и ставит второй лайк → у обоих счётчик 2.
-  await saveName(pageB, 'Тест-Боря');
+  // 3. B тоже вводит имя перед лайком → у обоих счётчик 2 и оба имени.
+  await likeWithRequiredName(pageB, MARGARITA_ADD, 'Тест-Боря');
   await waitOnline(pageB);
-  await like(pageB, MARGARITA_ADD);
   await waitCount(pageB, MARGARITA_REMOVE, 2);
   const secondAt = Date.now();
   await waitCount(pageA, MARGARITA_REMOVE, 2);
+  await waitRecipeLiker(pageA, 'Маргарита', 'Тест-Боря');
+  await waitRecipeLiker(pageB, 'Маргарита', 'Тест-Аня');
   mark(`Второй лайк синхронизировался за ${Date.now() - secondAt} мс`);
 
   // 4. Перезагрузка A: имя, лайк и общий счётчик восстанавливаются из облака.
@@ -169,12 +199,15 @@ try {
   await waitOnline(pageA);
   await pageA.getByRole('button', { name: 'Профиль: Тест-Аня. Изменить имя' }).waitFor();
   await waitCount(pageA, MARGARITA_REMOVE, 2);
+  await waitRecipeLiker(pageA, 'Маргарита', 'Тест-Аня');
   mark('После перезагрузки профиль и общий счётчик восстановлены');
 
   // 5. A убирает лайк → у B остаётся 1.
   await like(pageA, MARGARITA_REMOVE);
   await waitCount(pageA, MARGARITA_ADD, 1);
   await waitCount(pageB, MARGARITA_REMOVE, 1);
+  await waitRecipeLiker(pageB, 'Маргарита', 'Тест-Аня', false);
+  await waitRecipeLiker(pageB, 'Маргарита', 'Тест-Боря');
   mark('Удаление лайка синхронизировалось: у второго браузера остался 1 голос');
 
   // 6. B убирает лайк → счётчик исчезает у обоих.
@@ -187,9 +220,11 @@ try {
   await like(pageA, TEQUILA_ADD);
   await waitCount(pageA, TEQUILA_REMOVE, 1);
   await waitCount(pageB, TEQUILA_ADD, 1);
+  await waitSpiritLiker(pageB, 'Текила', 'Тест-Аня');
   await like(pageA, TEQUILA_REMOVE);
   await waitCount(pageA, TEQUILA_ADD, 0);
   await waitCount(pageB, TEQUILA_ADD, 0);
+  await waitSpiritLiker(pageB, 'Текила', 'Тест-Аня', false);
   mark('Лайки на напиток с полки тоже синхронизируются в обе стороны');
 
   // 8. Общий план вечеринки: гости, калькуляторы и лёд.

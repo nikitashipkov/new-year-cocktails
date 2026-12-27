@@ -127,7 +127,7 @@ async function runDesktop() {
   await page.getByRole('button', { name: 'Закрыть рецепт' }).click();
   await page.waitForTimeout(200);
 
-  await page.getByRole('button', { name: 'Ввести имя, это необязательно' }).click();
+  await page.getByRole('button', { name: 'Ввести имя' }).click();
   await page.getByLabel('Ваше имя').fill('Аня');
   await page.waitForTimeout(450);
   await page.screenshot({ path: `${OUTPUT_DIR}/desktop-profile-modal.png` });
@@ -213,7 +213,7 @@ async function runMobile() {
   await page.getByRole('button', { name: 'Закрыть рецепт' }).click();
   await page.waitForTimeout(200);
 
-  await page.getByRole('button', { name: 'Ввести имя, это необязательно' }).click();
+  await page.getByRole('button', { name: 'Ввести имя' }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUTPUT_DIR}/mobile-profile-modal.png` });
 

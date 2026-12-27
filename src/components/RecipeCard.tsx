@@ -4,12 +4,14 @@ import type { CSSProperties } from 'react';
 import { GLASS_SHORT } from '../data/recipeMeta';
 import { SPIRIT_BY_ID } from '../data/spirits';
 import type { Recipe } from '../types';
+import { LikerNames } from './LikerNames';
 import { LikeButton } from './LikeButton';
 
 interface RecipeCardProps {
   recipe: Recipe;
   liked: boolean;
   likeCount: number;
+  likers: string[];
   onToggleLike: () => void;
   onOpen: () => void;
 }
@@ -18,6 +20,7 @@ export function RecipeCard({
   recipe,
   liked,
   likeCount,
+  likers,
   onToggleLike,
   onOpen,
 }: RecipeCardProps) {
@@ -90,6 +93,7 @@ export function RecipeCard({
         <h3>{recipe.nameRu}</h3>
         <p className="recipe-card__original">{recipe.name}</p>
         <p className="recipe-card__description">{recipe.description}</p>
+        <LikerNames names={likers} className="recipe-card__likers" />
 
         <div className="recipe-card__tags" aria-label="Вкусовые теги">
           {recipe.tags.slice(0, 3).map((tag) => (

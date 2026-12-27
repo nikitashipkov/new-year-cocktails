@@ -25,6 +25,7 @@ interface CatalogSectionProps {
   profiles: Profiles;
   activeProfileKey: string;
   recipeLikeCounts: Map<string, number>;
+  recipeLikers: Map<string, string[]>;
   cloudEnabled: boolean;
   cloudStatus: CloudStatus;
   onToggleRecipe: (id: string) => void;
@@ -44,6 +45,7 @@ export function CatalogSection({
   profiles,
   activeProfileKey,
   recipeLikeCounts,
+  recipeLikers,
   cloudEnabled,
   cloudStatus,
   onToggleRecipe,
@@ -405,6 +407,7 @@ export function CatalogSection({
                 recipe={recipe}
                 liked={myLikes.has(recipe.id)}
                 likeCount={recipeLikeCounts.get(recipe.id) ?? 0}
+                likers={recipeLikers.get(recipe.id) ?? []}
                 onToggleLike={() => onToggleRecipe(recipe.id)}
                 onOpen={() => onOpenRecipe(recipe)}
               />
