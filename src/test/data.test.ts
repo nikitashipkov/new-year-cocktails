@@ -31,11 +31,11 @@ describe('Каталог IBA', () => {
     expect(allRaw.recipes).toHaveLength(102);
     expect(IBA_CURATED_RECIPES).toHaveLength(44);
     expect(EXTRA_IBA_RECIPES).toHaveLength(58);
-    expect(AUTHOR_RECIPES).toHaveLength(3);
-    expect(RECIPES).toHaveLength(47);
-    expect(ALL_RECIPES).toHaveLength(105);
-    expect(ALL_RECIPE_IDS.size).toBe(105);
-    expect(new Set(ALL_RECIPES.map((recipe) => recipe.id)).size).toBe(105);
+    expect(AUTHOR_RECIPES).toHaveLength(9);
+    expect(RECIPES).toHaveLength(53);
+    expect(ALL_RECIPES).toHaveLength(111);
+    expect(ALL_RECIPE_IDS.size).toBe(111);
+    expect(new Set(ALL_RECIPES.map((recipe) => recipe.id)).size).toBe(111);
   });
 
   it('оставляет базовые рецепты с текилой, джином или водкой', () => {
@@ -123,23 +123,63 @@ describe('Каталог IBA', () => {
     }
   });
 
-  it('описывает три авторских рецепта с Ягермейстером отдельно от IBA', () => {
+  it('описывает авторские коктейли и шоты на все бутылки отдельно от IBA', () => {
     expect(AUTHOR_RECIPES.map((recipe) => recipe.id)).toEqual([
       'author-jager-tonic',
       'author-jager-sour',
       'author-jager-orange',
+      'author-jager-shot-ice',
+      'author-jager-shot-mint',
+      'author-jager-shot-oberforster',
+      'shot-tequila-salt-lime',
+      'shot-vodka-lemon',
+      'shot-gin-honey-lemon',
     ]);
     for (const recipe of AUTHOR_RECIPES) {
       expect(recipe.sourceType).toBe('author');
       expect(recipe.sourceUrl).toBe('');
-      expect(recipe.image).toBe('');
-      expect(recipe.category).toBe('Авторский рецепт');
-      expect(recipe.matchedSpirits).toEqual(['jager']);
-      expect(recipe.requiredAlcoholKeys).toEqual(['jager']);
-      expect(recipe.methodRu.join(' ')).toMatch(/Ягермейстер/i);
-      expect(recipe.ingredientsRu.join(' ')).toMatch(/Ягермейстер/i);
+      expect(recipe.image).toMatch(/^\.\/images\/author\/[\w-]+\.webp$/);
+      expect(recipe.methodRu.join(' ')).toMatch(cyrillicPattern);
+      expect(recipe.matchedSpirits).toHaveLength(1);
+      expect(recipe.requiredAlcoholKeys).toEqual(recipe.matchedSpirits);
       expect(recipe.pantryOnly).toBe(true);
     }
+    const authorCocktails = AUTHOR_RECIPES.filter((recipe) => recipe.glass !== 'shot');
+    const shots = AUTHOR_RECIPES.filter((recipe) => recipe.glass === 'shot');
+    expect(authorCocktails).toHaveLength(3);
+    expect(shots).toHaveLength(6);
+    for (const recipe of authorCocktails) {
+      expect(recipe.category).toBe('Авторский рецепт');
+      expect(recipe.matchedSpirits).toEqual(['jager']);
+      expect(recipe.ingredientsRu.join(' ')).toMatch(/Ягермейстер/i);
+    }
+    expect(shots.map((recipe) => recipe.matchedSpirits[0]).sort()).toEqual([
+      'gin',
+      'jager',
+      'jager',
+      'jager',
+      'tequila',
+      'vodka',
+    ]);
+    expect(
+      shots
+        .filter((recipe) => recipe.category === 'Фирменный шот')
+        .map((recipe) => recipe.id),
+    ).toEqual([
+      'author-jager-shot-ice',
+      'author-jager-shot-mint',
+      'author-jager-shot-oberforster',
+    ]);
+    for (const recipe of shots.filter((item) => item.matchedSpirits[0] === 'jager')) {
+      expect(recipe.ingredientsRu.join(' ')).toMatch(/Ягермейстер/i);
+      expect(recipe.category).toBe('Фирменный шот');
+    }
+    expect(RECIPE_BY_ID['shot-tequila-salt-lime'].ingredientsRu.join(' ')).toMatch(/текил/i);
+    expect(RECIPE_BY_ID['shot-tequila-salt-lime'].category).toBe('Классический шот');
+    expect(RECIPE_BY_ID['shot-vodka-lemon'].ingredientsRu.join(' ')).toMatch(/водк/i);
+    expect(RECIPE_BY_ID['shot-vodka-lemon'].category).toBe('Классический шот');
+    expect(RECIPE_BY_ID['shot-gin-honey-lemon'].ingredientsRu.join(' ')).toMatch(/джин/i);
+    expect(RECIPE_BY_ID['shot-gin-honey-lemon'].category).toBe('Авторский шот');
     expect(
       IBA_CURATED_RECIPES.filter((recipe) => recipe.matchedSpirits.includes('jager')),
     ).toHaveLength(0);
@@ -173,8 +213,8 @@ describe('Каталог IBA', () => {
     expect(translateIngredient('45 ml Bourbon Whiskey')).toBe('45 мл бурбона');
   });
 
-  it('отмечает 13 базовых рецептов IBA и 3 авторских без лишних бутылок', () => {
-    expect(PANTRY_RECIPE_COUNT).toBe(16);
+  it('отмечает 13 базовых рецептов IBA и 9 наших без лишних бутылок', () => {
+    expect(PANTRY_RECIPE_COUNT).toBe(22);
     expect(
       RECIPES.filter((recipe) => recipe.pantryOnly)
         .map((recipe) => recipe.id)
@@ -182,8 +222,14 @@ describe('Каталог IBA', () => {
     ).toEqual(
       [
         'author-jager-orange',
+        'author-jager-shot-ice',
+        'author-jager-shot-mint',
+        'author-jager-shot-oberforster',
         'author-jager-sour',
         'author-jager-tonic',
+        'shot-gin-honey-lemon',
+        'shot-tequila-salt-lime',
+        'shot-vodka-lemon',
         'bees-knees',
         'bloody-mary',
         'clover-club',

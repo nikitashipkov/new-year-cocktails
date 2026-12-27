@@ -3,10 +3,12 @@ import {
   CloudCheck,
   CloudOff,
   Martini,
+  Moon,
   RefreshCw,
+  Sun,
   UserRound,
 } from 'lucide-react';
-import type { CloudStatus } from '../types';
+import type { CloudStatus, Theme } from '../types';
 
 interface HeaderProps {
   displayName: string;
@@ -16,6 +18,8 @@ interface HeaderProps {
   cloudStatus: CloudStatus;
   planStatus: CloudStatus;
   onRetryCloud: () => void;
+  theme: Theme;
+  onToggleTheme: () => void;
 }
 
 type CloudBadgeState = 'online' | 'syncing' | 'connecting' | 'offline' | 'partial';
@@ -66,6 +70,8 @@ export function Header({
   cloudStatus,
   planStatus,
   onRetryCloud,
+  theme,
+  onToggleTheme,
 }: HeaderProps) {
   const initial = displayName.trim().charAt(0).toUpperCase() || 'Г';
   const badgeState = cloudEnabled ? resolveCloudBadge(cloudStatus, planStatus) : null;
@@ -129,6 +135,20 @@ export function Header({
               </span>
             )
           ) : null}
+
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            aria-label={theme === 'light' ? 'Включить тёмную тему' : 'Включить светлую тему'}
+            title={theme === 'light' ? 'Тёмная тема' : 'Светлая тема'}
+          >
+            {theme === 'light' ? (
+              <Moon size={17} aria-hidden="true" />
+            ) : (
+              <Sun size={17} aria-hidden="true" />
+            )}
+          </button>
 
           <button
             type="button"

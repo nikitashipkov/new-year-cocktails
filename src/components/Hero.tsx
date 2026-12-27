@@ -11,6 +11,7 @@ interface HeroProps {
   recipeCount: number;
   ibaCatalogCount: number;
   authorCount: number;
+  shotCount: number;
   extraUnlockedCount: number;
   pantryRecipeCount: number;
   spiritCount: number;
@@ -24,6 +25,7 @@ export function Hero({
   recipeCount,
   ibaCatalogCount,
   authorCount,
+  shotCount,
   extraUnlockedCount,
   pantryRecipeCount,
   spiritCount,
@@ -33,6 +35,7 @@ export function Hero({
   perPersonMl,
 }: HeroProps) {
   const curatedIbaCount = Math.max(0, recipeCount - extraUnlockedCount - authorCount);
+  const authorCocktailCount = Math.max(0, authorCount - shotCount);
   const extraText =
     extraUnlockedCount > 0
       ? ` и ещё ${extraUnlockedCount} ${pluralRu(extraUnlockedCount, 'рецепт', 'рецепта', 'рецептов')} из полного каталога`
@@ -63,11 +66,14 @@ export function Hero({
             <em>со вкусом</em>
           </h1>
           <p className="hero__lead">
-            {recipeCount} {pluralRu(recipeCount, 'коктейль', 'коктейля', 'коктейлей')} в
+            {recipeCount} {pluralRu(recipeCount, 'рецепт', 'рецепта', 'рецептов')} в
             подборке: {curatedIbaCount}{' '}
             {pluralRu(curatedIbaCount, 'рецепт', 'рецепта', 'рецептов')} IBA с вашей полки,{' '}
-            {authorCount} авторских с Ягером{extraText}. В запасе — все {ibaCatalogCount} рецепта
-            IBA: добавьте новый алкоголь, и подходящие коктейли откроются сами.
+            {authorCocktailCount}{' '}
+            {pluralRu(authorCocktailCount, 'авторский коктейль', 'авторских коктейля', 'авторских коктейлей')}{' '}
+            и {shotCount} {pluralRu(shotCount, 'шот', 'шота', 'шотов')}: с Ягером, текилой,
+            джином и водкой{extraText}. В запасе — все {ibaCatalogCount} рецепта IBA: добавьте
+            новый алкоголь, и подходящие коктейли откроются сами.
           </p>
           <div className="hero__actions">
             <a className="button button--gold" href="#catalog">

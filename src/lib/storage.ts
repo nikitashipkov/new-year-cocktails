@@ -19,6 +19,7 @@ export const STORAGE_KEYS = {
   activeProfile: 'ny-cocktails:v1:active-profile',
   party: 'ny-cocktails:v1:party',
   tools: 'ny-cocktails:v1:tools',
+  theme: 'ny-cocktails:v1:theme',
 } as const;
 
 function getStorage(): Storage | null {
@@ -185,6 +186,26 @@ export function loadPartySettings(): PartySettings {
 export function loadCheckedTools(): string[] {
   const raw = loadJson<unknown>(STORAGE_KEYS.tools, []);
   return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : [];
+}
+
+export function loadTheme(): 'dark' | 'light' {
+  const storage = getStorage();
+  if (!storage) return 'dark';
+  try {
+    return storage.getItem(STORAGE_KEYS.theme) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+export function saveTheme(theme: 'dark' | 'light'): void {
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(STORAGE_KEYS.theme, theme);
+  } catch {
+    // ignore
+  }
 }
 
 export interface VotePayload {

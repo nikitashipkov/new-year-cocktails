@@ -290,14 +290,29 @@ export function SpiritShelf({
               (recipe) =>
                 recipe.sourceType === 'iba' && recipe.matchedSpirits.includes(spirit.id),
             ).length;
-            const authorRecipeCount = recipes.filter(
+            const authorCocktailCount = recipes.filter(
               (recipe) =>
-                recipe.sourceType === 'author' && recipe.matchedSpirits.includes(spirit.id),
+                recipe.sourceType === 'author' &&
+                recipe.glass !== 'shot' &&
+                recipe.matchedSpirits.includes(spirit.id),
             ).length;
-            const recipeSummary =
-              authorRecipeCount > 0
-                ? `${authorRecipeCount} ${pluralRu(authorRecipeCount, 'авторский рецепт', 'авторских рецепта', 'авторских рецептов')}`
-                : `${ibaRecipeCount} ${pluralRu(ibaRecipeCount, 'рецепт', 'рецепта', 'рецептов')} IBA`;
+            const shotCount = recipes.filter(
+              (recipe) =>
+                recipe.glass === 'shot' && recipe.matchedSpirits.includes(spirit.id),
+            ).length;
+            const recipeSummary = [
+              ibaRecipeCount > 0
+                ? `${ibaRecipeCount} ${pluralRu(ibaRecipeCount, 'рецепт', 'рецепта', 'рецептов')} IBA`
+                : null,
+              authorCocktailCount > 0
+                ? `${authorCocktailCount} ${pluralRu(authorCocktailCount, 'коктейль', 'коктейля', 'коктейлей')}`
+                : null,
+              shotCount > 0
+                ? `${shotCount} ${pluralRu(shotCount, 'шот', 'шота', 'шотов')}`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · ');
             const liked = likedSpirits.includes(spirit.id);
             const likeCount = spiritLikes[spirit.id] ?? 0;
 
@@ -405,9 +420,9 @@ export function SpiritShelf({
 
         <p className="shelf-footnote">
           <b>Честно про Ягермейстер:</b> в официальном каталоге IBA нет коктейлей с ним, зато мы
-          добавили 3 авторских рецепта. В базе сайта — все 102 рецепта IBA: добавьте новый алкоголь
-          на полку, и подходящие коктейли откроются в карте. Свои бутылки сразу попадают в общий
-          план, расчёты и лайки.
+          добавили 3 авторских коктейля и 3 фирменных шота. В базе сайта — все 102 рецепта IBA:
+          добавьте новый алкоголь на полку, и подходящие коктейли откроются в карте. Свои бутылки
+          сразу попадают в общий план, расчёты и лайки.
         </p>
       </div>
     </section>

@@ -11,6 +11,7 @@ import { ToolsSection } from './components/ToolsSection';
 import {
   ALL_RECIPE_IDS,
   AUTHOR_RECIPES,
+  AUTHOR_SHOT_COUNT,
   EXTRA_IBA_RECIPES,
   IBA_CURATED_RECIPES,
   RECIPES,
@@ -30,11 +31,13 @@ import {
   loadCheckedTools,
   loadPartySettings,
   loadProfiles,
+  loadTheme,
   mergeVoteIntoProfiles,
   normalizeName,
   profileKeyForName,
   saveActiveProfileKey,
   saveJson,
+  saveTheme,
 } from './lib/storage';
 import { buildTools } from './lib/tools';
 import type {
@@ -43,6 +46,7 @@ import type {
   Profiles,
   Recipe,
   CustomSpiritInput,
+  Theme,
 } from './types';
 
 interface ToastState {
@@ -59,6 +63,7 @@ export default function App() {
   const [activeKey, setActiveKey] = useState<string>(() => loadActiveProfileKey());
   const [party, setParty] = useState<PartySettings>(() => loadPartySettings());
   const [checkedTools, setCheckedTools] = useState<string[]>(() => loadCheckedTools());
+  const [theme, setTheme] = useState<Theme>(() => loadTheme());
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -94,6 +99,12 @@ export default function App() {
   useEffect(() => {
     saveJson(STORAGE_KEYS.tools, checkedTools);
   }, [checkedTools]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    saveTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     if (activeKey !== GUEST_KEY && !profiles[activeKey]) {
@@ -305,12 +316,15 @@ export default function App() {
           cloud.retry();
           plan.retry();
         }}
+        theme={theme}
+        onToggleTheme={() => setTheme((value) => (value === 'dark' ? 'light' : 'dark'))}
       />
       <main id="main">
         <Hero
           recipeCount={availableRecipes.length}
           ibaCatalogCount={IBA_CURATED_RECIPES.length + EXTRA_IBA_RECIPES.length}
           authorCount={AUTHOR_RECIPES.length}
+          shotCount={AUTHOR_SHOT_COUNT}
           extraUnlockedCount={availableRecipes.length - RECIPES.length}
           pantryRecipeCount={pantryAvailableCount}
           spiritCount={SPIRITS.length + party.customSpirits.length}

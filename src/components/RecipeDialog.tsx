@@ -212,9 +212,19 @@ export function RecipeDialog({
               ) : (
                 <>
                   <span className="recipe-modal__author-note">
-                    Авторский рецепт проекта · вне каталога IBA
+                    {recipe.category === 'Фирменный шот'
+                      ? 'Фирменный шот Jägermeister · вне каталога IBA'
+                      : recipe.category === 'Авторский шот'
+                        ? 'Авторский шот проекта · вне каталога IBA'
+                        : recipe.category === 'Классический шот'
+                          ? 'Классический шот · вне каталога IBA'
+                          : 'Авторский рецепт проекта · вне каталога IBA'}
                   </span>
-                  <span>Подача: «Полка»</span>
+                  <span>
+                    {recipe.category === 'Фирменный шот'
+                      ? 'Рецепт и фото: Jägermeister'
+                      : 'Подача: «Полка»'}
+                  </span>
                 </>
               )}
             </div>

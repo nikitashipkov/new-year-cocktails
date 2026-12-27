@@ -35,6 +35,7 @@ export function RecipeCard({
           <img
             src={recipe.image}
             alt={`Коктейль ${recipe.nameRu}`}
+            style={recipe.imageFocus ? { objectPosition: recipe.imageFocus } : undefined}
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"

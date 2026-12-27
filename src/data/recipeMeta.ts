@@ -12,6 +12,7 @@ export const GLASS_LABELS = {
   hurricane: 'Бокал харрикейн',
   julep: 'Металлическая чашка джулеп',
   wine: 'Винный бокал',
+  shot: 'Рюмка для шотов (стопка)',
 } as const;
 
 export const GLASS_SHORT = {
@@ -26,6 +27,7 @@ export const GLASS_SHORT = {
   hurricane: 'Харрикейн',
   julep: 'Джулеп',
   wine: 'Винный бокал',
+  shot: 'Шот',
 } as const;
 
 /**

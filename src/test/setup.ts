@@ -6,6 +6,8 @@ afterEach(() => {
   cleanup();
   window.localStorage.clear();
   window.history.replaceState(null, '', '/');
+  document.documentElement.removeAttribute('data-theme');
+  document.documentElement.style.colorScheme = '';
 });
 
 HTMLDialogElement.prototype.showModal = function showModal() {

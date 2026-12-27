@@ -4,6 +4,7 @@ import {
   Search,
   Share2,
   SlidersHorizontal,
+  Wine,
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -48,6 +49,7 @@ export function CatalogSection({
   const [spiritFilter, setSpiritFilter] = useState<SpiritFilter>('all');
   const [onlyPantry, setOnlyPantry] = useState(false);
   const [onlyLiked, setOnlyLiked] = useState(false);
+  const [onlyShots, setOnlyShots] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('pantry');
 
   const activeProfile = profiles[activeProfileKey];
@@ -59,6 +61,11 @@ export function CatalogSection({
     () => recipes.filter((recipe) => recipe.sourceType === 'author').length,
     [recipes],
   );
+  const shotCount = useMemo(
+    () => recipes.filter((recipe) => recipe.glass === 'shot').length,
+    [recipes],
+  );
+  const authorCocktailCount = Math.max(0, authorCount - shotCount);
   const pantryCount = useMemo(
     () => recipes.filter((recipe) => recipe.pantryOnly).length,
     [recipes],
@@ -82,6 +89,7 @@ export function CatalogSection({
       if (spiritFilter !== 'all' && !recipe.matchedSpirits.includes(spiritFilter)) return false;
       if (onlyPantry && !recipe.pantryOnly) return false;
       if (onlyLiked && !myLikes.has(recipe.id)) return false;
+      if (onlyShots && recipe.glass !== 'shot') return false;
       if (!needle) return true;
       const haystack = normalizeSearch(
         [
@@ -107,10 +115,25 @@ export function CatalogSection({
       }
       return a.nameRu.localeCompare(b.nameRu, 'ru');
     });
-  }, [onlyLiked, onlyPantry, query, recipes, sortMode, spiritFilter, myLikes, recipeLikeCounts]);
+  }, [
+    onlyLiked,
+    onlyPantry,
+    onlyShots,
+    query,
+    recipes,
+    sortMode,
+    spiritFilter,
+    myLikes,
+    recipeLikeCounts,
+  ]);
 
   const hasActiveFilters =
-    query.trim() !== '' || spiritFilter !== 'all' || onlyPantry || onlyLiked || sortMode !== 'pantry';
+    query.trim() !== '' ||
+    spiritFilter !== 'all' ||
+    onlyPantry ||
+    onlyLiked ||
+    onlyShots ||
+    sortMode !== 'pantry';
   const myRecipeLikes = activeProfile?.likedRecipes.length ?? 0;
   const mySpiritLikes = activeProfile?.likedSpirits.length ?? 0;
   const myVotesTotal = myRecipeLikes + mySpiritLikes;
@@ -129,6 +152,7 @@ export function CatalogSection({
     setSpiritFilter('all');
     setOnlyPantry(false);
     setOnlyLiked(false);
+    setOnlyShots(false);
     setSortMode('pantry');
   };
 
@@ -158,9 +182,11 @@ export function CatalogSection({
               Что <em>смешиваем?</em>
             </h2>
             <p>
-              Открыто {ibaCount} из 102 рецептов IBA и {authorCount} авторских с Ягером. Чем
-              больше алкоголя на полке, тем больше коктейлей становится доступно. Нажмите на
-              карточку, чтобы открыть состав и способ приготовления.
+              Открыто {ibaCount} из 102 рецептов IBA, {authorCocktailCount}{' '}
+              {pluralRu(authorCocktailCount, 'авторский коктейль', 'авторских коктейля', 'авторских коктейлей')}{' '}
+              и {shotCount} {pluralRu(shotCount, 'шот', 'шота', 'шотов')}: с Ягером, текилой,
+              джином и водкой. Чем больше алкоголя на полке, тем больше рецептов становится
+              доступно. Нажмите на карточку, чтобы открыть состав и способ приготовления.
             </p>
           </div>
           <div className="catalog-heading__badge" aria-label="Источник каталога">
@@ -239,27 +265,43 @@ export function CatalogSection({
             <div className="filter-chips" role="group" aria-label="Фильтр по алкоголю">
               <button
                 type="button"
-                className={`filter-chip${spiritFilter === 'all' && !onlyLiked ? ' is-active' : ''}`}
-                aria-pressed={spiritFilter === 'all' && !onlyLiked}
+                className={`filter-chip${spiritFilter === 'all' && !onlyLiked && !onlyShots ? ' is-active' : ''}`}
+                aria-pressed={spiritFilter === 'all' && !onlyLiked && !onlyShots}
                 onClick={() => {
                   setSpiritFilter('all');
                   setOnlyLiked(false);
+                  setOnlyShots(false);
                 }}
               >
                 Все
                 <span>{recipes.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`filter-chip filter-chip--shots${onlyShots ? ' is-active' : ''}`}
+                aria-pressed={onlyShots}
+                onClick={() => {
+                  setOnlyShots((value) => !value);
+                  setSpiritFilter('all');
+                  setOnlyLiked(false);
+                }}
+              >
+                <Wine size={14} aria-hidden="true" />
+                Шоты
+                <span>{shotCount}</span>
               </button>
               {SPIRITS.map((spirit) => (
                 <button
                   key={spirit.id}
                   type="button"
                   className={`filter-chip${
-                    spiritFilter === spirit.id && !onlyLiked ? ' is-active' : ''
+                    spiritFilter === spirit.id && !onlyLiked && !onlyShots ? ' is-active' : ''
                   }`}
-                  aria-pressed={spiritFilter === spirit.id && !onlyLiked}
+                  aria-pressed={spiritFilter === spirit.id && !onlyLiked && !onlyShots}
                   onClick={() => {
                     setSpiritFilter(spirit.id);
                     setOnlyLiked(false);
+                    setOnlyShots(false);
                   }}
                 >
                   <i
@@ -276,7 +318,10 @@ export function CatalogSection({
                 aria-pressed={onlyLiked}
                 onClick={() => {
                   setOnlyLiked((value) => !value);
-                  if (!onlyLiked) setSpiritFilter('all');
+                  if (!onlyLiked) {
+                    setSpiritFilter('all');
+                    setOnlyShots(false);
+                  }
                 }}
               >
                 <Heart size={14} aria-hidden="true" fill={onlyLiked ? 'currentColor' : 'none'} />

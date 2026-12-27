@@ -11,13 +11,16 @@ export type GlassKey =
   | 'tumbler'
   | 'hurricane'
   | 'julep'
-  | 'wine';
+  | 'wine'
+  | 'shot';
 
 export interface RawRecipe {
   id: string;
   name: string;
   category: string;
   image: string;
+  /** Точка фокусировки кадрирования фото в карточке (CSS object-position). */
+  imageFocus?: string;
   sourceUrl: string;
   ingredients: string[];
   method: string[];
@@ -133,3 +136,5 @@ export interface CloudLikeRow {
 }
 
 export type CloudStatus = 'disabled' | 'connecting' | 'syncing' | 'online' | 'offline';
+
+export type Theme = 'dark' | 'light';

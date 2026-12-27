@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#071310" />
+    <script>
+      try {
+        if (localStorage.getItem('ny-cocktails:v1:theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (error) {}
+    </script>
     <meta
       name="description"
       content="102 рецепта IBA в базе, 44 открыты с вашей полки, плюс 3 авторских с Ягермейстером. Общие лайки, свои бутылки, калькулятор алкоголя и льда."

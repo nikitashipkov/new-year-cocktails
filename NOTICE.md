@@ -8,9 +8,47 @@
   **25.12.2026**: 44 открыты под исходную полку, ещё 58 открываются при
   добавлении нужного алкоголя. У каждой карточки есть ссылка на исходную
   страницу.
-- Три рецепта с Ягермейстером — **Ягер-тоник**, **Ягер-сауэр** и
+- Три авторских коктейля с Ягермейстером — **Ягер-тоник**, **Ягер-сауэр** и
   **Ягер-апельсин** — написаны специально для этого проекта и не являются
   официальными рецептами IBA. Для них не используются фотографии IBA.
+- Для иллюстрации этих трёх авторских рецептов взяты настоящие фотографии
+  официальных коктейлей с сайта Jägermeister и сохранены в
+  `public/images/author/` в виде кадрированных WebP:
+  - Ягер-тоник — фрагмент фото Jägermeister ORANGE Tonic,
+    <https://eu.jagermeister.com/blogs/drinks/jagermeister-orange-tonic>;
+  - Ягер-сауэр — фрагмент фото Jägermeister Manifest Sour,
+    <https://eu.jagermeister.com/blogs/drinks/jagermeister-manifest-sour>;
+  - Ягер-апельсин — фрагмент фото Jägermeister ORANGE Liquid Sunshine,
+    <https://eu.jagermeister.com/blogs/drinks/jagermeister-orange-liquid-sunshine>.
+  Права на фотографии принадлежат Mast-Jägermeister SE; они используются как
+  иллюстрации к домашнему новогоднему проекту и не означают, что авторские
+  рецепты являются официальными коктейлями бренда.
+- Три фирменных шота с Ягермейстером — **Ягер-шот «Айс»**, **Ягер-шот «Мята»**
+  и **Ягер-шот «Оберфёрстер»** — переведены и адаптированы по официальным
+  рецептам Jägermeister, это не рецепты IBA:
+  - Ice Cold Shot — <https://eu.jagermeister.com/blogs/drinks/jagermeister-ice-cold-shot>;
+  - Mint to be Shot — <https://eu.jagermeister.com/blogs/drinks/jagermeister-shot-mint-to-be>;
+  - Oberförster Shot — <https://eu.jagermeister.com/blogs/drinks/jagermeister-oberforster-shot>.
+  Фотографии для их карточек — кадрированные фрагменты официальных фото с тех
+  же страниц, сохранены в `public/images/author/jager-shot-*.webp`. Права на
+  фотографии и рецепты принадлежат Mast-Jägermeister SE. Порции пересчитаны в
+  миллилитры и округлены под одну стопку.
+- Остальные шоты: **Текила-шот «Соль и лайм»** и **Водка-шот с лимоном** —
+  традиционные подачи, а **Джин-шот «Медовый лимон»** — авторский рецепт
+  проекта; к IBA они не относятся. Для их карточек взяты реальные фотографии
+  с Wikimedia Commons, кадрированные и сохранённые в
+  `public/images/author/shot-*.webp`:
+  - Текила-шот — фото «Tequila shots» пользователя Prayitno,
+    лицензия [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/),
+    <https://commons.wikimedia.org/wiki/File:Tequila_shots.jpg>;
+  - Водка-шот — фото «Vodka+limon» пользователя Anastasiya Lvova,
+    общественное достояние,
+    <https://commons.wikimedia.org/wiki/File:Vodka%2Blimon.jpg>;
+  - Джин-шот — фрагмент фото «Chupitos de aguardiente» пользователя Tamorlan,
+    лицензия [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
+    <https://commons.wikimedia.org/wiki/File:Chupitos_de_aguardiente.jpg>.
+    На исходном фото — шоты агуардиенте, а не джин: оно используется как
+    иллюстрация, а не как точное фото авторского рецепта.
 - Названия коктейлей, состав, способ приготовления и фотографии принадлежат
   IBA и их авторам. Фотографии не копируются в репозиторий, а загружаются в
   браузере с сайта IBA по исходным URL. Код сайта не предоставляет прав на

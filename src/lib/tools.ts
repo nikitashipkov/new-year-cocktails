@@ -63,6 +63,7 @@ export function buildTools(recipes: Recipe[]): { tools: ToolItem[]; glasses: Gla
   const blenderCount = recipes.filter((recipe) =>
     recipe.methodRu.some((step) => /блендер|миксер/i.test(step)),
   ).length;
+  const iceCount = recipes.filter((recipe) => recipe.glass !== 'shot').length;
 
   const tools: ToolItem[] = [
     {
@@ -117,8 +118,8 @@ export function buildTools(recipes: Recipe[]): { tools: ToolItem[]; glasses: Gla
       id: 'ice',
       title: 'Формы для льда',
       description: 'Обычные кубики — для шейкера, крупные — для рокса, краш — для смэшей и брамбла.',
-      count: recipes.length,
-      usageLabel: countLabel(recipes.length),
+      count: iceCount,
+      usageLabel: countLabel(iceCount),
       icon: 'ice',
     },
     {
