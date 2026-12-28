@@ -105,8 +105,9 @@ export function Header({
 
         <nav className="site-nav" aria-label="Основная навигация">
           <a href="#shelf">Полка</a>
+          <a href="#shortlist">Шорт-лист</a>
           <a href="#catalog">Коктейли</a>
-          <a href="#shopping-list">Покупки</a>
+          <a href="#shortlist-shopping">Покупки</a>
           <a href="#calculator">Калькулятор</a>
           <a href="#tools">Приборы</a>
         </nav>

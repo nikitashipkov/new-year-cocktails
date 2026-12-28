@@ -15,6 +15,8 @@ interface SharedPartyParams {
   setParty: Dispatch<SetStateAction<PartySettings>>;
   checkedTools: string[];
   setCheckedTools: Dispatch<SetStateAction<string[]>>;
+  checkedShopping: string[];
+  setCheckedShopping: Dispatch<SetStateAction<string[]>>;
   notify: (message: string) => void;
 }
 
@@ -24,10 +26,15 @@ export interface SharedPartyController {
   retry: () => void;
 }
 
-function planSignature(settings: PartySettings, tools: string[]): string {
+function planSignature(
+  settings: PartySettings,
+  tools: string[],
+  shopping: string[],
+): string {
   return JSON.stringify({
     settings: sanitizePartySettings(settings),
     tools,
+    shopping,
   });
 }
 
@@ -40,6 +47,8 @@ export function useSharedParty({
   setParty,
   checkedTools,
   setCheckedTools,
+  checkedShopping,
+  setCheckedShopping,
   notify,
 }: SharedPartyParams): SharedPartyController {
   const [status, setStatus] = useState<CloudStatus>(
@@ -51,6 +60,8 @@ export function useSharedParty({
   partyRef.current = party;
   const toolsRef = useRef(checkedTools);
   toolsRef.current = checkedTools;
+  const shoppingRef = useRef(checkedShopping);
+  shoppingRef.current = checkedShopping;
   const notifyRef = useRef(notify);
   notifyRef.current = notify;
   const sessionRef = useRef<cloud.CloudSession | null>(null);
@@ -83,8 +94,13 @@ export function useSharedParty({
           version: 1,
           settings: partyRef.current,
           tools: toolsRef.current,
+          shopping: shoppingRef.current,
         };
-        const snapshotSignature = planSignature(snapshot.settings, snapshot.tools);
+        const snapshotSignature = planSignature(
+          snapshot.settings,
+          snapshot.tools,
+          snapshot.shopping,
+        );
         if (mountedRef.current) setStatus('syncing');
         try {
           await cloud.saveSharedPlan(session, snapshot);
@@ -101,7 +117,10 @@ export function useSharedParty({
           dirtyRef.current = true;
           break;
         }
-        if (planSignature(partyRef.current, toolsRef.current) === snapshotSignature) {
+        if (
+          planSignature(partyRef.current, toolsRef.current, shoppingRef.current) ===
+          snapshotSignature
+        ) {
           dirtyRef.current = false;
         } else {
           await wait(60);
@@ -149,6 +168,7 @@ export function useSharedParty({
             version: 1,
             settings: partyRef.current,
             tools: toolsRef.current,
+            shopping: shoppingRef.current,
           });
           if (cancelled) return;
           dirtyRef.current = false;
@@ -165,11 +185,15 @@ export function useSharedParty({
           return;
         }
 
-        const remoteSignature = planSignature(remote.settings, remote.tools);
-        if (remoteSignature !== planSignature(partyRef.current, toolsRef.current)) {
+        const remoteSignature = planSignature(remote.settings, remote.tools, remote.shopping);
+        if (
+          remoteSignature !==
+          planSignature(partyRef.current, toolsRef.current, shoppingRef.current)
+        ) {
           ignoreSignatureRef.current = remoteSignature;
           setParty(remote.settings);
           setCheckedTools(remote.tools);
+          setCheckedShopping(remote.shopping);
         }
         offlineNotifiedRef.current = false;
         setStatus('online');
@@ -189,12 +213,12 @@ export function useSharedParty({
     return () => {
       cancelled = true;
     };
-  }, [attempt, schedulePush, setCheckedTools, setParty]);
+  }, [attempt, schedulePush, setCheckedShopping, setCheckedTools, setParty]);
 
   // Любое локальное изменение плана — в очередь на отправку.
   useEffect(() => {
     if (!CLOUD_ENABLED) return;
-    const signature = planSignature(party, checkedTools);
+    const signature = planSignature(party, checkedTools, checkedShopping);
     if (lastSeenSignatureRef.current === null) {
       lastSeenSignatureRef.current = signature;
       return;
@@ -208,7 +232,7 @@ export function useSharedParty({
     dirtyRef.current = true;
     if (!initDoneRef.current) return;
     schedulePush();
-  }, [party, checkedTools, schedulePush]);
+  }, [party, checkedTools, checkedShopping, schedulePush]);
 
   // Realtime + резервный polling + повтор после возврата сети.
   useEffect(() => {
@@ -221,14 +245,18 @@ export function useSharedParty({
       try {
         const remote = await cloud.fetchSharedPlan();
         if (cancelled || !remote || dirtyRef.current || pushingRef.current) return;
-        const remoteSignature = planSignature(remote.settings, remote.tools);
-        if (remoteSignature === planSignature(partyRef.current, toolsRef.current)) {
+        const remoteSignature = planSignature(remote.settings, remote.tools, remote.shopping);
+        if (
+          remoteSignature ===
+          planSignature(partyRef.current, toolsRef.current, shoppingRef.current)
+        ) {
           if (mountedRef.current) setStatus('online');
           return;
         }
         ignoreSignatureRef.current = remoteSignature;
         setParty(remote.settings);
         setCheckedTools(remote.tools);
+        setCheckedShopping(remote.shopping);
         if (mountedRef.current) setStatus('online');
       } catch {
         // Следующая попытка — по таймеру или после события online.
@@ -274,7 +302,7 @@ export function useSharedParty({
       window.removeEventListener('online', handleOnline);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [pushNow, setCheckedTools, setParty]);
+  }, [pushNow, setCheckedShopping, setCheckedTools, setParty]);
 
   const retry = useCallback(() => {
     setAttempt((value) => value + 1);

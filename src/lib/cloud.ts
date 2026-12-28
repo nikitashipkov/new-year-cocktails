@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CLOUD_ANON_KEY, CLOUD_ENABLED, CLOUD_URL } from '../config/cloud';
 import { ALL_RECIPES } from '../data/recipes';
+import { sanitizeShortlistShopping } from '../data/shortlist';
 import { sanitizePartySettings } from './storage';
 import { isValidSpiritLikeId } from './spiritIds';
 import type { CloudLikeRow, LikeKind, PartySettings, Profile } from '../types';
@@ -346,6 +347,8 @@ export interface SharedPlan {
   version: 1;
   settings: PartySettings;
   tools: string[];
+  /** Отмеченные галочками покупки к шорт-листу. */
+  shopping: string[];
 }
 
 export function parseSharedPlan(value: unknown): SharedPlan | null {
@@ -359,6 +362,7 @@ export function parseSharedPlan(value: unknown): SharedPlan | null {
     version: 1,
     settings: sanitizePartySettings(source.settings),
     tools,
+    shopping: sanitizeShortlistShopping(source.shopping),
   };
 }
 

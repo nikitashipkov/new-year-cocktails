@@ -59,7 +59,7 @@ export function ToolsSection({
           <div>
             <div className="eyebrow">
               <span className="eyebrow__line" aria-hidden="true" />
-              04 · Рабочее место
+              05 · Рабочее место
             </div>
             <h2>
               Что должно быть <em>под рукой</em>

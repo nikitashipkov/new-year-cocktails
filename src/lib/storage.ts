@@ -3,6 +3,7 @@ import {
   createCustomSpiritId,
   createDefaultPartySettings,
 } from '../data/spirits';
+import { sanitizeShortlistShopping } from '../data/shortlist';
 import { isValidSpiritLikeId } from './spiritIds';
 import type {
   CustomSpirit,
@@ -19,6 +20,7 @@ export const STORAGE_KEYS = {
   activeProfile: 'ny-cocktails:v1:active-profile',
   party: 'ny-cocktails:v1:party',
   tools: 'ny-cocktails:v1:tools',
+  shortlistShopping: 'ny-cocktails:v1:shortlist-shopping',
   theme: 'ny-cocktails:v1:theme',
 } as const;
 
@@ -186,6 +188,10 @@ export function loadPartySettings(): PartySettings {
 export function loadCheckedTools(): string[] {
   const raw = loadJson<unknown>(STORAGE_KEYS.tools, []);
   return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : [];
+}
+
+export function loadCheckedShopping(): string[] {
+  return sanitizeShortlistShopping(loadJson<unknown>(STORAGE_KEYS.shortlistShopping, []));
 }
 
 export function loadTheme(): 'dark' | 'light' {

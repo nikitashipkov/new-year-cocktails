@@ -6,6 +6,7 @@ import { Hero } from './components/Hero';
 import { PartyCalculator } from './components/PartyCalculator';
 import { ProfileDialog } from './components/ProfileDialog';
 import { RecipeDialog } from './components/RecipeDialog';
+import { ShortlistSection } from './components/ShortlistSection';
 import { SpiritShelf } from './components/SpiritShelf';
 import { ToolsSection } from './components/ToolsSection';
 import {
@@ -27,6 +28,7 @@ import {
   decodeVote,
   encodeVote,
   loadActiveProfileKey,
+  loadCheckedShopping,
   loadCheckedTools,
   loadPartySettings,
   loadProfiles,
@@ -90,6 +92,7 @@ export default function App() {
   const [activeKey, setActiveKey] = useState<string>(() => loadActiveProfileKey());
   const [party, setParty] = useState<PartySettings>(() => loadPartySettings());
   const [checkedTools, setCheckedTools] = useState<string[]>(() => loadCheckedTools());
+  const [checkedShopping, setCheckedShopping] = useState<string[]>(() => loadCheckedShopping());
   const [theme, setTheme] = useState<Theme>(() => loadTheme());
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -109,6 +112,8 @@ export default function App() {
     setParty,
     checkedTools,
     setCheckedTools,
+    checkedShopping,
+    setCheckedShopping,
     notify,
   });
 
@@ -127,6 +132,10 @@ export default function App() {
   useEffect(() => {
     saveJson(STORAGE_KEYS.tools, checkedTools);
   }, [checkedTools]);
+
+  useEffect(() => {
+    saveJson(STORAGE_KEYS.shortlistShopping, checkedShopping);
+  }, [checkedShopping]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -355,6 +364,12 @@ export default function App() {
     );
   };
 
+  const toggleShopping = (id: string) => {
+    setCheckedShopping((previous) =>
+      previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
+    );
+  };
+
   return (
     <>
       <a className="skip-link" href="#catalog">
@@ -398,6 +413,12 @@ export default function App() {
           spiritLikers={spiritLikers}
           onToggleSpirit={toggleSpiritLike}
           onAddCustomSpirit={addCustomSpirit}
+        />
+        <ShortlistSection
+          checkedShopping={checkedShopping}
+          onToggleShopping={toggleShopping}
+          onResetShopping={() => setCheckedShopping([])}
+          onOpenRecipe={setSelectedRecipe}
         />
         <CatalogSection
           recipes={availableRecipes}

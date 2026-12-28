@@ -189,7 +189,7 @@ export function PartyCalculator({ settings, onChange }: PartyCalculatorProps) {
           <div>
             <div className="eyebrow">
               <span className="eyebrow__line" aria-hidden="true" />
-              03 · Калькулятор вечера
+              04 · Калькулятор вечера
             </div>
             <h2>
               Считаем, <em>сколько брать</em>

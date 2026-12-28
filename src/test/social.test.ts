@@ -173,6 +173,17 @@ describe('Общий план вечеринки', () => {
       { id: 'custom:rum-1', name: 'Ром', bottles: 2, volumeMl: 700, abv: 40 },
     ]);
     expect(plan?.tools).toEqual(['shaker', 'ice']);
+    expect(plan?.shopping).toEqual([]);
+  });
+
+  it('чистит отметки покупок к шорт-листу и отбрасывает неизвестные id', () => {
+    const plan = parseSharedPlan({
+      version: 1,
+      settings: {},
+      tools: [],
+      shopping: ['alcohol:campari', 'alcohol:campari', 42, 'unknown', 'drinks:cola'],
+    });
+    expect(plan?.shopping).toEqual(['alcohol:campari', 'drinks:cola']);
   });
 
   it('возвращает null для пустой или чужой версии плана', () => {

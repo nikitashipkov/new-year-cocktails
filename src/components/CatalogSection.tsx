@@ -192,7 +192,7 @@ export function CatalogSection({
           <div>
             <div className="eyebrow">
               <span className="eyebrow__line" aria-hidden="true" />
-              02 · Коктейльная карта
+              03 · Коктейльная карта
             </div>
             <h2>
               Что <em>смешиваем?</em>
