@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CatalogSection } from './components/CatalogSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -9,24 +8,17 @@ import { RecipeDialog } from './components/RecipeDialog';
 import { ShortlistSection } from './components/ShortlistSection';
 import { SpiritShelf } from './components/SpiritShelf';
 import { ToolsSection } from './components/ToolsSection';
-import {
-  ALL_RECIPE_IDS,
-  AUTHOR_RECIPES,
-  EXTRA_IBA_RECIPES,
-  IBA_CURATED_RECIPES,
-  getAvailableRecipes,
-} from './data/recipes';
+import { ALL_RECIPE_IDS, getAvailableRecipes } from './data/recipes';
+import { SHORTLIST_TOTAL_SERVINGS } from './data/shortlist';
 import { SPIRITS, createCustomSpiritId } from './data/spirits';
 import { useSharedParty } from './hooks/useSharedParty';
 import { useSharedLikes } from './hooks/useSharedLikes';
 import { calculateAlcohol, calculateIce } from './lib/calculators';
 import { countLikesLocally, countLikesShared } from './lib/likeCounts';
-import { buildShoppingList } from './lib/shoppingList';
 import {
   GUEST_KEY,
   STORAGE_KEYS,
   decodeVote,
-  encodeVote,
   loadActiveProfileKey,
   loadCheckedShopping,
   loadCheckedTools,
@@ -210,26 +202,6 @@ export default function App() {
     () => getAvailableRecipes(party.customSpirits),
     [party.customSpirits],
   );
-  const pantryAvailableCount = useMemo(
-    () => availableRecipes.filter((recipe) => recipe.pantryOnly).length,
-    [availableRecipes],
-  );
-  const visibleAuthorRecipes = useMemo(
-    () => availableRecipes.filter((recipe) => recipe.sourceType === 'author'),
-    [availableRecipes],
-  );
-  const visibleAuthorCount = visibleAuthorRecipes.length;
-  const visibleShotCount = visibleAuthorRecipes.filter(
-    (recipe) => recipe.glass === 'shot',
-  ).length;
-  const extraIbaUnlockedCount =
-    availableRecipes.filter((recipe) => recipe.sourceType === 'iba').length -
-    IBA_CURATED_RECIPES.length;
-  const lockedShotCount = AUTHOR_RECIPES.length - visibleAuthorCount;
-  const shoppingItems = useMemo(
-    () => buildShoppingList(recipeLikeCounts, party.inventory, party.customSpirits),
-    [recipeLikeCounts, party.inventory, party.customSpirits],
-  );
   const toolData = useMemo(() => buildTools(availableRecipes), [availableRecipes]);
 
   const alcohol = calculateAlcohol(party);
@@ -333,31 +305,6 @@ export default function App() {
     setPendingLike(null);
   };
 
-  const shareVote = async () => {
-    const profile =
-      activeProfile ??
-      (activeKey === GUEST_KEY ? emptyProfile('Гость') : emptyProfile(displayName));
-    if (profile.likedRecipes.length + profile.likedSpirits.length === 0) {
-      notify('Сначала поставьте хотя бы один лайк — тогда появится ссылка для друзей.');
-      return;
-    }
-    const url = `${window.location.origin}${window.location.pathname}#vote=${encodeVote(profile)}`;
-    let copied = false;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-        copied = true;
-      }
-    } catch {
-      copied = false;
-    }
-    if (copied) {
-      notify('Ссылка с вашим выбором скопирована — отправьте её организатору.');
-    } else {
-      window.prompt('Скопируйте ссылку и отправьте её организатору:', url);
-    }
-  };
-
   const toggleTool = (id: string) => {
     setCheckedTools((previous) =>
       previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
@@ -372,8 +319,8 @@ export default function App() {
 
   return (
     <>
-      <a className="skip-link" href="#catalog">
-        Перейти к коктейлям
+      <a className="skip-link" href="#shortlist">
+        Перейти к шорт-листу
       </a>
       <div className="page-noise" aria-hidden="true" />
       <Header
@@ -392,12 +339,7 @@ export default function App() {
       />
       <main id="main">
         <Hero
-          recipeCount={availableRecipes.length}
-          ibaCatalogCount={IBA_CURATED_RECIPES.length + EXTRA_IBA_RECIPES.length}
-          authorCount={visibleAuthorCount}
-          shotCount={visibleShotCount}
-          extraUnlockedCount={extraIbaUnlockedCount}
-          pantryRecipeCount={pantryAvailableCount}
+          shortlistServings={SHORTLIST_TOTAL_SERVINGS}
           spiritCount={SPIRITS.length + party.customSpirits.length}
           guests={party.guests}
           cocktailsPerPerson={party.cocktailsPerPerson}
@@ -419,21 +361,6 @@ export default function App() {
           onToggleShopping={toggleShopping}
           onResetShopping={() => setCheckedShopping([])}
           onOpenRecipe={setSelectedRecipe}
-        />
-        <CatalogSection
-          recipes={availableRecipes}
-          lockedShotCount={lockedShotCount}
-          profiles={profiles}
-          activeProfileKey={activeKey}
-          recipeLikeCounts={recipeLikeCounts}
-          recipeLikers={recipeLikers}
-          cloudEnabled={cloud.enabled}
-          cloudStatus={cloud.status}
-          onToggleRecipe={toggleRecipeLike}
-          onOpenRecipe={setSelectedRecipe}
-          onOpenProfile={() => setProfileOpen(true)}
-          onShareVote={shareVote}
-          shoppingItems={shoppingItems}
         />
         <PartyCalculator settings={party} onChange={setParty} />
         <ToolsSection

@@ -27,7 +27,7 @@ type CloudBadgeState = 'online' | 'syncing' | 'connecting' | 'offline' | 'partia
 const CLOUD_LABELS: Record<CloudBadgeState, { short: string; long: string }> = {
   online: {
     short: 'Синхронизировано',
-    long: 'Лайки, расчёт гостей, запас и приборы синхронизированы со всеми друзьями',
+    long: 'Лайки, расчёт гостей, запас, покупки и приборы синхронизированы со всеми друзьями',
   },
   syncing: {
     short: 'Синхронизация…',
@@ -106,7 +106,6 @@ export function Header({
         <nav className="site-nav" aria-label="Основная навигация">
           <a href="#shelf">Полка</a>
           <a href="#shortlist">Шорт-лист</a>
-          <a href="#catalog">Коктейли</a>
           <a href="#shortlist-shopping">Покупки</a>
           <a href="#calculator">Калькулятор</a>
           <a href="#tools">Приборы</a>

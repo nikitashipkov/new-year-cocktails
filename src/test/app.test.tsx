@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import App from '../App';
 import {
   encodeVote,
@@ -19,26 +19,30 @@ async function saveProfileName(user: ReturnType<typeof userEvent.setup>, name: s
   await user.click(screen.getByRole('button', { name: 'Сохранить имя' }));
 }
 
-function resultsLine(): string {
-  return (
-    document.querySelector('.results-bar p')?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+async function openShortlistRecipe(
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+) {
+  await user.click(
+    screen.getByRole('button', { name: `Открыть рецепт из шорт-листа «${name}»` }),
   );
+  return screen.findByRole('dialog', { name });
 }
 
 describe('Профиль и лайки', () => {
-  it('требует имя перед первым лайком и подписывает им коктейли и напитки', async () => {
+  it('требует имя перед первым лайком, подписывает лайки и сохраняет их после перезагрузки', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
 
     expect(screen.getByRole('button', { name: 'Ввести имя' })).toBeVisible();
     await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }),
+      screen.getByRole('button', { name: 'Поставить лайк напитку Текила' }),
     );
     expect(
       await screen.findByRole('dialog', { name: 'Как вас зовут?' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }),
+      screen.getByRole('button', { name: 'Поставить лайк напитку Текила' }),
     ).toHaveAttribute('aria-pressed', 'false');
 
     await user.click(screen.getByRole('button', { name: 'Сохранить имя и лайкнуть' }));
@@ -56,16 +60,27 @@ describe('Профиль и лайки', () => {
       await screen.findByRole('button', { name: 'Профиль: Аня. Изменить имя' }),
     ).toBeVisible();
     expect(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
+      screen.getByRole('button', { name: 'Убрать лайк с напитка Текила' }),
     ).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/Лайкнули:/)).toHaveTextContent('Лайкнули: Аня');
-    expect(screen.getByText(/1 коктейль · 0 напитков в избранном/)).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк напитку Текила' }),
-    );
-    expect(screen.getByText(/1 коктейль · 1 напиток в избранном/)).toBeInTheDocument();
     expect(screen.getByText(/Нравится:/)).toHaveTextContent('Нравится: Аня');
+
+    const sunriseDialog = await openShortlistRecipe(user, 'Текила-санрайз');
+    await user.click(
+      within(sunriseDialog).getByRole('button', {
+        name: 'Поставить лайк коктейлю «Текила-санрайз»',
+      }),
+    );
+    expect(
+      within(sunriseDialog).getByRole('button', {
+        name: 'Убрать лайк с коктейля «Текила-санрайз»',
+      }),
+    ).toHaveTextContent('1');
+    expect(within(sunriseDialog).getByText(/Лайкнули:/)).toHaveTextContent(
+      'Лайкнули: Аня',
+    );
+    await user.click(
+      within(sunriseDialog).getByRole('button', { name: 'Закрыть рецепт' }),
+    );
 
     await waitFor(() => {
       expect(window.localStorage.getItem(STORAGE_KEYS.profiles)).toContain('Аня');
@@ -78,13 +93,18 @@ describe('Профиль и лайки', () => {
       await screen.findByRole('button', { name: 'Профиль: Аня. Изменить имя' }),
     ).toBeVisible();
     expect(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    expect(
       screen.getByRole('button', { name: 'Убрать лайк с напитка Текила' }),
     ).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/Лайкнули:/)).toHaveTextContent('Лайкнули: Аня');
-    expect(screen.getByText(/Нравится:/)).toHaveTextContent('Нравится: Аня');
+
+    const savedDialog = await openShortlistRecipe(user, 'Текила-санрайз');
+    expect(
+      within(savedDialog).getByRole('button', {
+        name: 'Убрать лайк с коктейля «Текила-санрайз»',
+      }),
+    ).toHaveTextContent('1');
+    expect(within(savedDialog).getByText(/Лайкнули:/)).toHaveTextContent(
+      'Лайкнули: Аня',
+    );
   });
 
   it('ведёт независимые профили на одном устройстве', async () => {
@@ -93,7 +113,7 @@ describe('Профиль и лайки', () => {
 
     await saveProfileName(user, 'Аня');
     await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }),
+      screen.getByRole('button', { name: 'Поставить лайк напитку Текила' }),
     );
 
     await saveProfileName(user, 'Боря');
@@ -101,10 +121,10 @@ describe('Профиль и лайки', () => {
       await screen.findByRole('button', { name: 'Профиль: Боря. Изменить имя' }),
     ).toBeVisible();
     expect(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }),
+      screen.getByRole('button', { name: 'Поставить лайк напитку Текила' }),
     ).toHaveAttribute('aria-pressed', 'false');
     await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Маргарита»' }),
+      screen.getByRole('button', { name: 'Поставить лайк напитку Джин' }),
     );
 
     await saveProfileName(user, 'Аня');
@@ -112,15 +132,15 @@ describe('Профиль и лайки', () => {
       await screen.findByRole('button', { name: 'Профиль: Аня. Изменить имя' }),
     ).toBeVisible();
     expect(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
+      screen.getByRole('button', { name: 'Убрать лайк с напитка Текила' }),
     ).toHaveAttribute('aria-pressed', 'true');
     expect(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Маргарита»' }),
+      screen.getByRole('button', { name: 'Поставить лайк напитку Джин' }),
     ).toHaveAttribute('aria-pressed', 'false');
 
     const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEYS.profiles) ?? '{}');
-    expect(stored[profileKeyForName('Аня')].likedRecipes).toEqual(['black-russian']);
-    expect(stored[profileKeyForName('Боря')].likedRecipes).toEqual(['margarita']);
+    expect(stored[profileKeyForName('Аня')].likedSpirits).toEqual(['tequila']);
+    expect(stored[profileKeyForName('Боря')].likedSpirits).toEqual(['gin']);
   });
 
   it('показывает общий счётчик лайков с нескольких профилей', async () => {
@@ -128,25 +148,26 @@ describe('Профиль и лайки', () => {
     render(<App />);
 
     await saveProfileName(user, 'Аня');
+    const anyaDialog = await openShortlistRecipe(user, 'Негрони');
     await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Негрони»' }),
+      within(anyaDialog).getByRole('button', { name: 'Поставить лайк коктейлю «Негрони»' }),
     );
     expect(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Негрони»' }),
+      within(anyaDialog).getByRole('button', { name: 'Убрать лайк с коктейля «Негрони»' }),
     ).toHaveTextContent('1');
+    await user.click(within(anyaDialog).getByRole('button', { name: 'Закрыть рецепт' }));
 
     await saveProfileName(user, 'Боря');
-    expect(
-      await screen.findByRole('button', { name: 'Профиль: Боря. Изменить имя' }),
-    ).toBeVisible();
+    const boryaDialog = await openShortlistRecipe(user, 'Негрони');
     await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Негрони»' }),
+      within(boryaDialog).getByRole('button', { name: 'Поставить лайк коктейлю «Негрони»' }),
     );
-    const likedByBoth = screen.getByRole('button', {
-      name: 'Убрать лайк с коктейля «Негрони»',
-    });
-    expect(likedByBoth).toHaveTextContent('2');
-    expect(screen.getByText(/Лайкнули:/)).toHaveTextContent('Лайкнули: Аня, Боря');
+    expect(
+      within(boryaDialog).getByRole('button', { name: 'Убрать лайк с коктейля «Негрони»' }),
+    ).toHaveTextContent('2');
+    expect(within(boryaDialog).getByText(/Лайкнули:/)).toHaveTextContent(
+      'Лайкнули: Аня, Боря',
+    );
   });
 });
 
@@ -176,282 +197,21 @@ describe('Тема оформления', () => {
   });
 });
 
-describe('Каталог коктейлей', () => {
-  it('фильтрует по алкоголю, полке и поиску, показывает рецепты Ягера и пустой поиск', async () => {
-    const user = userEvent.setup();
+describe('Структура страницы', () => {
+  it('показывает шорт-лист и не показывает раздел выбора коктейлей', () => {
     render(<App />);
-
-    expect(resultsLine()).toBe('Показано 55 из 55');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Новый год со вкусом',
     );
-
-    await user.click(screen.getByRole('button', { name: /^Текила/ }));
-    expect(resultsLine()).toBe('Показано 7 из 55');
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Маргарита»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Текила-шот «Соль и лайм»»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Открыть рецепт «Негрони»' }),
-    ).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /^Ягер/ }));
-    expect(resultsLine()).toBe('Показано 7 из 55');
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягер-тоник»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягер-сауэр»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягер-апельсин»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягер-шот «Айс»»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягер-шот «Мята»»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягер-шот «Оберфёрстер»»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Открыть рецепт «Негрони»' }),
-    ).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Открыть рецепт «Ягер-тоник»' }));
-    const authorDialog = await screen.findByRole('dialog', { name: 'Ягер-тоник' });
-    expect(
-      within(authorDialog).getByText('Авторский рецепт проекта · вне каталога IBA'),
-    ).toBeInTheDocument();
-    expect(within(authorDialog).getByText('50 мл Ягермейстера')).toBeInTheDocument();
-    expect(within(authorDialog).getByText('150 мл тоника')).toBeInTheDocument();
-    expect(
-      within(authorDialog).queryByRole('link', { name: /Открыть оригинал на IBA World/ }),
-    ).not.toBeInTheDocument();
-    await user.click(within(authorDialog).getByRole('button', { name: 'Закрыть рецепт' }));
-
-    await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
-    expect(resultsLine()).toBe('Показано 55 из 55');
-
-    await user.click(screen.getByRole('button', { name: /^Только из вашей полки/ }));
-    expect(resultsLine()).toBe('Показано 24 из 55');
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Московский мул»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Открыть рецепт «Негрони»' }),
-    ).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
-    expect(resultsLine()).toBe('Показано 55 из 55');
-
-    const search = screen.getByLabelText('Поиск по коктейлям и ингредиентам');
-    await user.type(search, 'базилик');
-    expect(resultsLine()).toBe('Показано 1 из 55');
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Джин-базилик смэш»' }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Очистить поиск' }));
-    expect(resultsLine()).toBe('Показано 55 из 55');
-
-    await user.type(search, 'несуществующий коктейль');
-    expect(resultsLine()).toBe('Ничего не найдено');
-    expect(screen.getByText('Ничего не нашлось')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
-    expect(resultsLine()).toBe('Показано 55 из 55');
-  });
-
-  it('фильтрует шоты, открывает карточку фирменного шота и сбрасывает фильтр', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    expect(resultsLine()).toBe('Показано 55 из 55');
-    await user.click(screen.getByRole('button', { name: /^Шоты/ }));
-    expect(resultsLine()).toBe('Показано 8 из 55');
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягер-шот «Айс»»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Текила-шот «Соль и лайм»»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Водка-шот с лимоном»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Джин-шот «Медовый лимон»»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Шот «Ананасовый перевёртыш»»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягербомб»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Открыть рецепт «Б-52»' }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText(/Ещё 9 шотов откроются/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Открыть рецепт «Маргарита»' }),
-    ).not.toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole('button', { name: 'Открыть рецепт «Ягер-шот «Айс»»' }),
-    );
-    const shotDialog = await screen.findByRole('dialog', { name: 'Ягер-шот «Айс»' });
-    expect(
-      within(shotDialog).getByText('Фирменный шот Jägermeister · вне каталога IBA'),
-    ).toBeInTheDocument();
-    expect(within(shotDialog).getByText('20 мл ледяного Ягермейстера')).toBeInTheDocument();
-    expect(within(shotDialog).getByText('Рецепт и фото: Jägermeister')).toBeInTheDocument();
-    expect(within(shotDialog).getByText('Рюмка для шотов (стопка)')).toBeInTheDocument();
-    expect(
-      within(shotDialog).queryByRole('link', { name: /Открыть оригинал на IBA World/ }),
-    ).not.toBeInTheDocument();
-    await user.click(within(shotDialog).getByRole('button', { name: 'Закрыть рецепт' }));
-
-    await user.click(
-      screen.getByRole('button', { name: 'Открыть рецепт «Джин-шот «Медовый лимон»»' }),
-    );
-    const ginDialog = await screen.findByRole('dialog', { name: 'Джин-шот «Медовый лимон»' });
-    expect(
-      within(ginDialog).getByText('Авторский шот проекта · вне каталога IBA'),
-    ).toBeInTheDocument();
-    expect(within(ginDialog).getByText('30 мл джина')).toBeInTheDocument();
-    await user.click(within(ginDialog).getByRole('button', { name: 'Закрыть рецепт' }));
-
-    await user.click(screen.getByRole('button', { name: 'Сбросить фильтры' }));
-    expect(resultsLine()).toBe('Показано 55 из 55');
-  });
-
-  it('скрывает шоты с докупным алкоголем и открывает их после добавления бутылок', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    await user.click(screen.getByRole('button', { name: /^Шоты/ }));
-    expect(resultsLine()).toBe('Показано 8 из 55');
-    expect(screen.queryByRole('button', { name: 'Открыть рецепт «Б-52»' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Открыть рецепт «Камикадзе»' })).not.toBeInTheDocument();
-    expect(screen.getAllByText(/Ещё 9 шотов откроются/).length).toBeGreaterThan(0);
-
-    for (const name of ['Кофейный ликёр', 'Айриш крим', 'Трипл-сек']) {
-      await user.click(screen.getByRole('button', { name: 'Добавить ещё алкоголь' }));
-      await user.type(screen.getByLabelText('Название'), name);
-      await user.click(screen.getByRole('button', { name: 'Добавить на полку' }));
-      expect(await screen.findByRole('button', { name: `Поставить лайк напитку ${name}` })).toBeInTheDocument();
-    }
-
-    // Кофейный ликёр + айриш крим + трипл-сек открывают 5 шотов.
-    expect(resultsLine()).toBe('Показано 13 из 60');
-    expect(screen.getByRole('button', { name: 'Открыть рецепт «Б-52»' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Открыть рецепт «Камикадзе»' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Открыть рецепт «Блоу-джоб»' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Открыть рецепт «Бэби Гиннесс»' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Открыть рецепт «Шот «Овсяное печенье»»' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Открыть рецепт «Пиклбэк»' })).not.toBeInTheDocument();
-    expect(screen.getAllByText(/Ещё 4 шота откроются/).length).toBeGreaterThan(0);
-
-    await user.click(screen.getByRole('button', { name: 'Открыть рецепт «Б-52»' }));
-    const b52Dialog = await screen.findByRole('dialog', { name: 'Б-52' });
-    expect(within(b52Dialog).getByText('Классический шот · вне каталога IBA')).toBeInTheDocument();
-    expect(within(b52Dialog).getByText('Крепкий алкоголь уже есть')).toBeInTheDocument();
-    expect(within(b52Dialog).queryByText('Что докупить из алкоголя')).not.toBeInTheDocument();
-  });
-
-  it('открывает рецепт, показывает состав и закрывает окно', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await saveProfileName(user, 'Аня');
-
-    await user.click(
-      screen.getByRole('button', { name: 'Открыть рецепт «Чёрный русский»' }),
-    );
-    const dialog = await screen.findByRole('dialog', { name: 'Чёрный русский' });
-    expect(within(dialog).getByText('50 мл водки')).toBeInTheDocument();
-    expect(within(dialog).getByText('20 мл кофейного ликёра')).toBeInTheDocument();
-    expect(within(dialog).getByText('Что докупить из алкоголя')).toBeInTheDocument();
-    expect(within(dialog).getByText('Кофейный ликёр.')).toBeInTheDocument();
-    expect(within(dialog).getByText('Пока никто не лайкнул')).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: /Открыть оригинал на IBA World/ })).toHaveAttribute(
+    expect(screen.getByRole('heading', { name: 'Наш шорт-лист' })).toBeInTheDocument();
+    expect(document.getElementById('shortlist')).toBeInTheDocument();
+    expect(document.getElementById('catalog')).not.toBeInTheDocument();
+    expect(document.getElementById('shopping-list')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Коктейли' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Смотреть шорт-лист' })).toHaveAttribute(
       'href',
-      'https://iba-world.com/iba-cocktail/black-russian/',
+      '#shortlist',
     );
-
-    await user.click(
-      within(dialog).getByRole('button', {
-        name: 'Поставить лайк коктейлю «Чёрный русский»',
-      }),
-    );
-    expect(
-      within(dialog).getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
-    ).toHaveTextContent('1');
-    expect(within(dialog).getByText(/Лайкнули:/)).toHaveTextContent('Лайкнули: Аня');
-
-    await user.click(within(dialog).getByRole('button', { name: 'Закрыть рецепт' }));
-    await waitFor(() => {
-      expect(
-        screen.queryByRole('dialog', { name: 'Чёрный русский' }),
-      ).not.toBeInTheDocument();
-    });
-  });
-
-  it('собирает список покупок по лайкам и убирает купленное', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await saveProfileName(user, 'Аня');
-    const shopping = () => within(document.getElementById('shopping-list') as HTMLElement);
-
-    expect(
-      shopping().getByRole('heading', { name: 'Что докупить' }),
-    ).toBeInTheDocument();
-    expect(shopping().getByText('Список покупок по лайкам')).toBeInTheDocument();
-    expect(shopping().getByText(/Поставьте лайк коктейлю/)).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Негрони»' }),
-    );
-    expect(shopping().getByText('Кампари')).toBeInTheDocument();
-    expect(shopping().getByText('Красный сладкий вермут')).toBeInTheDocument();
-    expect(shopping().getAllByText(/Для коктейля: Негрони/)).toHaveLength(2);
-
-    await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк коктейлю «Чёрный русский»' }),
-    );
-    expect(shopping().getByText('Кофейный ликёр')).toBeInTheDocument();
-    expect(shopping().getByText(/Нужно докупить/)).toHaveTextContent('3 позиции');
-
-    await user.click(screen.getByRole('button', { name: 'Добавить ещё алкоголь' }));
-    await user.type(screen.getByLabelText('Название'), 'Кофейный ликёр');
-    await user.click(screen.getByRole('button', { name: 'Добавить на полку' }));
-    await waitFor(() =>
-      expect(shopping().queryByText('Кофейный ликёр')).not.toBeInTheDocument(),
-    );
-    expect(shopping().getByText('Кампари')).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Негрони»' }),
-    );
-    await user.click(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
-    );
-    expect(shopping().getByText(/Поставьте лайк коктейлю/)).toBeInTheDocument();
-  });
-
-  it('открывает рецепт без лишних покупок и показывает подсказку про полку', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(
-      screen.getByRole('button', { name: 'Открыть рецепт «Московский мул»' }),
-    );
-    const dialog = await screen.findByRole('dialog', { name: 'Московский мул' });
-    expect(within(dialog).getByText('Крепкий алкоголь уже есть')).toBeInTheDocument();
-    expect(within(dialog).getByText('45 мл водки Smirnoff')).toBeInTheDocument();
-    expect(within(dialog).getByText('Долька лайма.')).toBeInTheDocument();
-    expect(within(dialog).getByText('Медная кружка для мула')).toBeInTheDocument();
   });
 });
 
@@ -553,16 +313,6 @@ describe('Калькулятор и приборы', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Ваша полка/ })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Ром добавлен на полку и в расчёт.');
-    expect(resultsLine()).toBe('Показано 62 из 62');
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Дайкири»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Открыть рецепт «Куба Либре»' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Открыть рецепт «Кайпиринья»' }),
-    ).not.toBeInTheDocument();
 
     const calculator = within(document.getElementById('calculator') as HTMLElement);
     expect(calculator.getByText('750 мл')).toBeInTheDocument();
@@ -601,10 +351,6 @@ describe('Калькулятор и приборы', () => {
     expect(
       screen.queryByRole('button', { name: /лайк.*напитк.*Ром/i }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Открыть рецепт «Дайкири»' }),
-    ).not.toBeInTheDocument();
-    expect(resultsLine()).toBe('Показано 55 из 55');
     expect(nextCalculator.getByText('633 мл')).toBeInTheDocument();
   });
 });
@@ -635,18 +381,8 @@ describe('Обмен выбором между друзьями', () => {
       'Выбор пользователя Аня добавлен. Можно ставить лайки дальше!',
     );
     expect(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Маргарита»' }),
-    ).toHaveTextContent('1');
-    expect(
-      screen.getByRole('button', { name: 'Убрать лайк с коктейля «Чёрный русский»' }),
-    ).toHaveTextContent('1');
-    expect(
       screen.getByRole('button', { name: 'Убрать лайк с напитка Текила' }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText(/Лайкнули:/)).toHaveLength(2);
-    for (const line of screen.getAllByText(/Лайкнули:/)) {
-      expect(line).toHaveTextContent('Лайкнули: Аня');
-    }
     expect(screen.getAllByText(/Нравится:/)).toHaveLength(2);
     for (const line of screen.getAllByText(/Нравится:/)) {
       expect(line).toHaveTextContent('Нравится: Аня');
@@ -658,43 +394,13 @@ describe('Обмен выбором между друзьями', () => {
       'black-russian',
       'margarita',
     ]);
+    expect(stored[profileKeyForName('Аня')].likedSpirits).toEqual(['vodka', 'tequila']);
   });
 
   it('сообщает о повреждённой ссылке и не ломает сайт', async () => {
     window.history.replaceState(null, '', '/#vote=broken-link');
     render(<App />);
     expect(await screen.findByRole('status')).toHaveTextContent(/Ссылка с выбором повреждена/);
-    expect(resultsLine()).toBe('Показано 55 из 55');
-  });
-
-  it('копирует ссылку с выбором по кнопке «Поделиться выбором»', async () => {
-    const user = userEvent.setup();
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText },
-      configurable: true,
-    });
-    render(<App />);
-
-    expect(screen.queryByRole('button', { name: 'Поделиться выбором' })).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: 'Поставить лайк напитку Джин' }),
-    );
-    const nameDialog = await screen.findByRole('dialog', { name: 'Как вас зовут?' });
-    await user.type(within(nameDialog).getByLabelText('Ваше имя'), 'Аня');
-    await user.click(
-      within(nameDialog).getByRole('button', { name: 'Сохранить имя и лайкнуть' }),
-    );
-    expect(
-      await screen.findByRole('button', { name: 'Убрать лайк с напитка Джин' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    await user.click(screen.getByRole('button', { name: 'Поделиться выбором' }));
-
-    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
-    const url = writeText.mock.calls[0][0] as string;
-    expect(url).toMatch(/#vote=[A-Za-z0-9_-]+$/);
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Ссылка с вашим выбором скопирована',
-    );
+    expect(screen.getByRole('heading', { name: 'Наш шорт-лист' })).toBeInTheDocument();
   });
 });

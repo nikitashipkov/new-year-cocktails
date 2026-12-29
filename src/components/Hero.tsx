@@ -8,12 +8,7 @@ import {
 import { formatMl, formatWeight, pluralRu } from '../lib/calculators';
 
 interface HeroProps {
-  recipeCount: number;
-  ibaCatalogCount: number;
-  authorCount: number;
-  shotCount: number;
-  extraUnlockedCount: number;
-  pantryRecipeCount: number;
+  shortlistServings: number;
   spiritCount: number;
   guests: number;
   cocktailsPerPerson: number;
@@ -22,24 +17,14 @@ interface HeroProps {
 }
 
 export function Hero({
-  recipeCount,
-  ibaCatalogCount,
-  authorCount,
-  shotCount,
-  extraUnlockedCount,
-  pantryRecipeCount,
+  shortlistServings,
   spiritCount,
   guests,
   cocktailsPerPerson,
   iceTotalGrams,
   perPersonMl,
 }: HeroProps) {
-  const curatedIbaCount = Math.max(0, recipeCount - extraUnlockedCount - authorCount);
-  const authorCocktailCount = Math.max(0, authorCount - shotCount);
-  const extraText =
-    extraUnlockedCount > 0
-      ? ` и ещё ${extraUnlockedCount} ${pluralRu(extraUnlockedCount, 'рецепт', 'рецепта', 'рецептов')} из полного каталога`
-      : '';
+  const plannedServings = guests * cocktailsPerPerson;
   return (
     <section className="hero" id="top">
       <HeroSnow />
@@ -66,31 +51,28 @@ export function Hero({
             <em>со вкусом</em>
           </h1>
           <p className="hero__lead">
-            {recipeCount} {pluralRu(recipeCount, 'рецепт', 'рецепта', 'рецептов')} в
-            подборке: {curatedIbaCount}{' '}
-            {pluralRu(curatedIbaCount, 'рецепт', 'рецепта', 'рецептов')} IBA с вашей полки,{' '}
-            {authorCocktailCount}{' '}
-            {pluralRu(authorCocktailCount, 'авторский коктейль', 'авторских коктейля', 'авторских коктейлей')}{' '}
-            и {shotCount} {pluralRu(shotCount, 'шот', 'шота', 'шотов')} — с Ягером, текилой,
-            джином, водкой и не только{extraText}. В запасе — все {ibaCatalogCount} рецепта IBA:
-            добавьте новый алкоголь, и подходящие коктейли откроются сами.
+            Готовый шорт-лист на {shortlistServings}{' '}
+            {pluralRu(shortlistServings, 'порцию', 'порции', 'порций')}: четыре лонга, Негрони
+            и два шота. На полке — {spiritCount}{' '}
+            {pluralRu(spiritCount, 'напиток', 'напитка', 'напитков')}, а докупить нужно только
+            Кампари. Ниже — состав, расход бутылок и чек-лист покупок с галочками.
           </p>
           <div className="hero__actions">
-            <a className="button button--gold" href="#catalog">
-              Выбрать коктейль
+            <a className="button button--gold" href="#shortlist">
+              Смотреть шорт-лист
               <ArrowDown size={18} aria-hidden="true" />
             </a>
             <a className="button button--ghost" href="#calculator">
               Рассчитать вечер
             </a>
           </div>
-          <dl className="hero__stats" aria-label="Коротко о подборке">
+          <dl className="hero__stats" aria-label="Коротко о вечере">
             <div>
-              <dt>{ibaCatalogCount}</dt>
+              <dt>{shortlistServings}</dt>
               <dd>
-                рецепта
+                порций
                 <br />
-                IBA в базе
+                в шорт-листе
               </dd>
             </div>
             <div>
@@ -102,11 +84,11 @@ export function Hero({
               </dd>
             </div>
             <div>
-              <dt>{pantryRecipeCount}</dt>
+              <dt>{plannedServings}</dt>
               <dd>
-                без лишних
+                порций
                 <br />
-                покупок
+                по плану вечера
               </dd>
             </div>
           </dl>

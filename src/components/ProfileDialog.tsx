@@ -1,4 +1,4 @@
-import { Heart, Share2, UserRound, X } from 'lucide-react';
+import { Cloud, Heart, UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { normalizeName } from '../lib/storage';
 
@@ -152,17 +152,17 @@ export function ProfileDialog({
           </p>
         </div>
         <div>
-          <Share2 size={17} aria-hidden="true" />
+          <Cloud size={17} aria-hidden="true" />
           <p>
             {syncEnabled ? (
               <>
-                <b>Хотите перенести выбор?</b> Кнопка «Поделиться выбором» в каталоге переносит
-                лайки на другое устройство или в другой браузер.
+                <b>Общий план и покупки.</b> Гости, запас, галочки покупок к шорт-листу и
+                приборы синхронизируются у всех друзей.
               </>
             ) : (
               <>
-                <b>Хотите собрать голоса друзей?</b> Пусть каждый поставит лайки и нажмёт
-                «Поделиться выбором» в каталоге — вы откроете ссылку и увидите его голос у себя.
+                <b>Всё сохраняется в браузере.</b> Профили, лайки, план и галочки покупок
+                остаются на этом устройстве.
               </>
             )}
           </p>

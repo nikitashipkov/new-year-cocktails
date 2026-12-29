@@ -42,30 +42,38 @@ export interface ShortlistShoppingItem {
 }
 
 /**
- * Выбранный шорт-лист вечеринки: 4 лонга, Негрони для ценителей и 2 шота.
- * Все позиции, кроме виски-колы, есть в каталоге рецептов; виски-кола —
- * простой микс без карточки IBA.
+ * Актуальный шорт-лист под план 10 гостей × 10 напитков = 100 порций:
+ * 4 лонга, Негрони и 2 шота. Блю Лагун и виски-кола — простые миксы вне
+ * каталога IBA; остальные позиции открываются в карточках рецептов.
  */
 export const SHORTLIST_ITEMS: ShortlistItem[] = [
+  {
+    id: 'shortlist-blue-lagoon',
+    nameRu: 'Блю Лагун',
+    role: 'fruity',
+    roleLabel: 'Цитрусовый',
+    servings: 20,
+    composition: [
+      '40 мл водки',
+      '20 мл ликёра Блю Кюрасао',
+      '150 мл лимонада (спрайт или 7Up)',
+      'лёд',
+      'долька лимона — по желанию',
+    ],
+    batch: 'На 20 порций: 800 мл водки · 400 мл Блю Кюрасао · 3 л лимонада',
+    note: 'Простой хайбол без карточки IBA: водка и Блю Кюрасао в бокале со льдом, долейте лимонад и перемешайте.',
+    image: './images/shortlist/blue-lagoon.jpg',
+    imageFocus: 'center 48%',
+  },
   {
     id: 'shortlist-tequila-sunrise',
     recipeId: 'tequila-sunrise',
     nameRu: 'Текила-санрайз',
     role: 'fruity',
     roleLabel: 'Фруктовый',
-    servings: 24,
+    servings: 20,
     composition: ['45 мл текилы', '90 мл апельсинового сока', '15 мл гренадина'],
-    batch: 'На 24 порции: 1080 мл текилы · 2,16 л апельсинового сока · 360 мл гренадина',
-  },
-  {
-    id: 'shortlist-sea-breeze',
-    recipeId: 'sea-breeze',
-    nameRu: 'Морской бриз',
-    role: 'fruity',
-    roleLabel: 'Ягодный',
-    servings: 25,
-    composition: ['40 мл водки', '120 мл клюквенного сока', '30 мл грейпфрутового сока'],
-    batch: 'На 25 порций: 1000 мл водки · 3 л клюквенного сока · 750 мл грейпфрутового сока',
+    batch: 'На 20 порций: 900 мл текилы · 1,8 л апельсинового сока · 300 мл гренадина',
   },
   {
     id: 'shortlist-jager-tonic',
@@ -85,7 +93,7 @@ export const SHORTLIST_ITEMS: ShortlistItem[] = [
     servings: 12,
     composition: ['50 мл виски', '150 мл колы', 'лёд', 'долька лимона — по желанию'],
     batch: 'На 12 порций: 600 мл виски · 1,8 л колы',
-    note: 'Простой хайбол вместо Айриш кофе: виски и кола в бокале со льдом, перемешать.',
+    note: 'Простой хайбол без карточки IBA: виски и кола в бокале со льдом, перемешать.',
     image: './images/shortlist/whiskey-cola.webp',
     imageFocus: 'center 68%',
   },
@@ -95,20 +103,26 @@ export const SHORTLIST_ITEMS: ShortlistItem[] = [
     nameRu: 'Негрони',
     role: 'special',
     roleLabel: 'Горький',
-    servings: 23,
-    composition: ['30 мл джина', '30 мл Кампари', '30 мл красного вермута', 'долька апельсина', 'лёд'],
-    batch: 'На 23 порции: 690 мл джина · 690 мл Кампари · 690 мл красного вермута',
+    servings: 16,
+    composition: [
+      '30 мл джина Барристер Оранж',
+      '30 мл Кампари',
+      '30 мл красного вермута',
+      'долька апельсина',
+      'лёд',
+    ],
+    batch: 'На 16 порций: 480 мл джина Барристер Оранж · 480 мл Кампари · 480 мл красного вермута',
     imageFocus: 'center 74%',
   },
   {
-    id: 'shortlist-shot-tequila',
-    recipeId: 'shot-tequila-salt-lime',
-    nameRu: 'Текила-шот «Соль и лайм»',
+    id: 'shortlist-shot-kamikaze',
+    recipeId: 'shot-kamikaze',
+    nameRu: 'Камикадзе',
     role: 'shot',
     roleLabel: 'Шот',
-    servings: 8,
-    composition: ['40 мл текилы', 'щепотка соли', 'долька лайма'],
-    batch: 'На 8 шотов: 320 мл текилы · соль · 8 долек лайма',
+    servings: 10,
+    composition: ['15 мл водки', '15 мл трипл-сека', '15 мл сока лайма'],
+    batch: 'На 10 шотов: 150 мл водки · 150 мл трипл-сека · 150 мл сока лайма',
   },
   {
     id: 'shortlist-shot-pineapple',
@@ -116,37 +130,58 @@ export const SHORTLIST_ITEMS: ShortlistItem[] = [
     nameRu: 'Шот «Ананасовый перевёртыш»',
     role: 'shot',
     roleLabel: 'Шот',
-    servings: 20,
-    composition: ['30 мл водки', '10 мл ванильного сиропа', '30 мл ананасового сока', '5 мл гренадина'],
-    batch: 'На 20 шотов: 600 мл водки · 200 мл ванильного сиропа · 600 мл ананасового сока · 100 мл гренадина',
+    servings: 8,
+    composition: [
+      '30 мл водки',
+      '10 мл ванильного сиропа',
+      '30 мл ананасового сока',
+      '5 мл гренадина',
+    ],
+    batch: 'На 8 шотов: 240 мл водки · 80 мл ванильного сиропа · 240 мл ананасового сока · 40 мл гренадина',
     note: 'Основа батчится заранее: водка + ванильный сироп + ананасовый сок. Перед подачей взбить порцию со льдом и влить гренадин по стенке.',
   },
 ];
+
+export const SHORTLIST_TOTAL_SERVINGS = SHORTLIST_ITEMS.reduce(
+  (sum, item) => sum + item.servings,
+  0,
+);
+
+export const SHORTLIST_LONG_SERVINGS = SHORTLIST_ITEMS.filter(
+  (item) => item.role === 'fruity' || item.role === 'spiced',
+).reduce((sum, item) => sum + item.servings, 0);
+
+export const SHORTLIST_NEGRONI_SERVINGS =
+  SHORTLIST_ITEMS.find((item) => item.id === 'shortlist-negroni')?.servings ?? 0;
+
+export const SHORTLIST_SHOT_SERVINGS = SHORTLIST_ITEMS.filter(
+  (item) => item.role === 'shot',
+).reduce((sum, item) => sum + item.servings, 0);
 
 export const SHORTLIST_BOTTLES: ShortlistBottle[] = [
   {
     id: 'tequila',
     name: 'Текила',
     totalMl: 1400,
-    usedMl: 1400,
+    usedMl: 900,
     source: 'stock',
-    breakdown: '24 Санрайза + 8 текила-шотов',
+    breakdown: '20 Текила-санрайзов',
   },
   {
     id: 'vodka',
-    name: 'Водка',
-    totalMl: 1600,
-    usedMl: 1600,
+    name: 'Водка: «Ортодокс» + «Берёзка Золотая»',
+    totalMl: 2500,
+    usedMl: 1190,
     source: 'stock',
-    breakdown: '25 Бризов + 20 ананасовых шотов',
+    breakdown: '20 Блю Лагун + 10 Камикадзе + 8 ананасовых шотов',
   },
   {
-    id: 'gin',
-    name: 'Джин',
+    id: 'gin-orange',
+    name: 'Джин Барристер Оранж',
     totalMl: 700,
-    usedMl: 690,
+    usedMl: 480,
     source: 'stock',
-    breakdown: '23 Негрони',
+    breakdown: '16 Негрони',
   },
   {
     id: 'jager',
@@ -165,20 +200,44 @@ export const SHORTLIST_BOTTLES: ShortlistBottle[] = [
     breakdown: '12 виски-кол',
   },
   {
-    id: 'campari',
-    name: 'Кампари',
+    id: 'triple-sec',
+    name: 'Трипл-сек',
     totalMl: 700,
-    usedMl: 690,
-    source: 'buy',
-    breakdown: '23 Негрони',
+    usedMl: 150,
+    source: 'stock',
+    breakdown: '10 Камикадзе',
   },
   {
     id: 'vermouth',
-    name: 'Красный сладкий вермут',
+    name: 'Красный вермут',
+    totalMl: 500,
+    usedMl: 480,
+    source: 'stock',
+    breakdown: '16 Негрони',
+  },
+  {
+    id: 'blue-curacao',
+    name: 'Ликёр Блю Кюрасао',
     totalMl: 700,
-    usedMl: 690,
+    usedMl: 400,
+    source: 'stock',
+    breakdown: '20 Блю Лагун',
+  },
+  {
+    id: 'campari',
+    name: 'Кампари',
+    totalMl: 500,
+    usedMl: 480,
     source: 'buy',
-    breakdown: '23 Негрони',
+    breakdown: '16 Негрони',
+  },
+  {
+    id: 'gin',
+    name: 'Джин обычный',
+    totalMl: 700,
+    usedMl: 0,
+    source: 'stock',
+    breakdown: 'не используется в этом шорт-листе — остаётся в баре',
   },
 ];
 
@@ -191,12 +250,12 @@ export const SHORTLIST_SHOPPING_CATEGORIES: ShortlistShoppingCategory[] = [
   {
     id: 'drinks',
     title: 'Соки и напитки',
-    description: 'Основа лонгов и ананасовых шотов',
+    description: 'Основа лонгов и шотов',
   },
   {
     id: 'extras',
-    title: 'Фрукты, лёд и мелочи',
-    description: 'Гарниры, соль и лёд',
+    title: 'Фрукты и лёд',
+    description: 'Гарниры и лёд для вечера',
   },
 ];
 
@@ -205,43 +264,29 @@ export const SHORTLIST_SHOPPING: ShortlistShoppingItem[] = [
     id: 'alcohol:campari',
     category: 'alcohol',
     label: 'Кампари',
-    amount: '0,7 л',
-    note: 'Негрони: 23 × 30 мл = 690 мл',
+    amount: '0,5 л',
+    note: 'Негрони: 16 × 30 мл = 480 мл. Если брать 0,7 л, останется 220 мл',
   },
   {
-    id: 'alcohol:vermouth',
-    category: 'alcohol',
-    label: 'Красный сладкий вермут',
-    amount: '0,7 л',
-    note: 'Негрони: 23 × 30 мл = 690 мл',
+    id: 'drinks:lemonade',
+    category: 'drinks',
+    label: 'Лимонад (спрайт или 7Up)',
+    amount: '3 л',
+    note: 'Блю Лагун: 20 × 150 мл',
   },
   {
     id: 'drinks:orange-juice',
     category: 'drinks',
     label: 'Апельсиновый сок',
-    amount: '2,2 л',
-    note: 'Текила-санрайз: 24 × 90 мл = 2,16 л',
+    amount: '1,8 л',
+    note: 'Текила-санрайз: 20 × 90 мл',
   },
   {
     id: 'drinks:grenadine',
     category: 'drinks',
     label: 'Гренадин',
     amount: '0,5 л',
-    note: 'Санрайзы (360 мл) + ананасовые шоты (100 мл)',
-  },
-  {
-    id: 'drinks:cranberry-juice',
-    category: 'drinks',
-    label: 'Клюквенный сок',
-    amount: '3 л',
-    note: 'Морской бриз: 25 × 120 мл',
-  },
-  {
-    id: 'drinks:grapefruit-juice',
-    category: 'drinks',
-    label: 'Грейпфрутовый сок',
-    amount: '0,75 л',
-    note: 'Морской бриз: 25 × 30 мл',
+    note: 'Санрайзы (300 мл) + ананасовые шоты (40 мл)',
   },
   {
     id: 'drinks:tonic',
@@ -261,43 +306,36 @@ export const SHORTLIST_SHOPPING: ShortlistShoppingItem[] = [
     id: 'drinks:vanilla-syrup',
     category: 'drinks',
     label: 'Ванильный сироп',
-    amount: '200 мл',
-    note: 'Ананасовые шоты: 20 × 10 мл',
+    amount: '80–100 мл',
+    note: 'Ананасовые шоты: 8 × 10 мл',
   },
   {
     id: 'drinks:pineapple-juice',
     category: 'drinks',
     label: 'Ананасовый сок',
-    amount: '600 мл',
-    note: 'Ананасовые шоты: 20 × 30 мл',
+    amount: '240 мл',
+    note: 'Ананасовые шоты: 8 × 30 мл',
   },
   {
     id: 'extras:oranges',
     category: 'extras',
     label: 'Апельсины',
-    amount: '6–8 шт.',
-    note: 'Дольки к Негрони, Ягер-тонику и Санрайзам, цедра к Морскому бризу',
+    amount: '3–4 шт.',
+    note: 'Дольки к Негрони (16) и Ягер-тонику (14)',
   },
   {
     id: 'extras:limes',
     category: 'extras',
     label: 'Лаймы',
-    amount: '1–2 шт.',
-    note: '8 долек к текила-шотам',
-  },
-  {
-    id: 'extras:salt',
-    category: 'extras',
-    label: 'Соль',
-    amount: '~1 ч. л.',
-    note: 'Текила-шоты',
+    amount: '5–7 шт.',
+    note: '≈150 мл сока для Камикадзе + дольки для украшения',
   },
   {
     id: 'extras:ice',
     category: 'extras',
     label: 'Лёд',
-    amount: '~23 кг',
-    note: '12 пакетов по 2 кг: всё меню и шейкер для шотов',
+    amount: '~18 кг',
+    note: '9 пакетов по 2 кг: всё меню и шейкер для шотов',
   },
 ];
 

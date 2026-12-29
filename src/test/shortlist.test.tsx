@@ -6,20 +6,18 @@ import { SHORTLIST_ITEMS, SHORTLIST_SHOPPING } from '../data/shortlist';
 import { STORAGE_KEYS } from '../lib/storage';
 
 describe('Шорт-лист вечеринки', () => {
-  it('показывает выбранное меню, сводку и открывает рецепт из шорт-листа', async () => {
+  it('показывает выбранное меню, сводку, фото и открывает рецепт из шорт-листа', async () => {
     const user = userEvent.setup();
     render(<App />);
     const section = document.getElementById('shortlist') as HTMLElement;
     const scope = within(section);
 
-    expect(
-      scope.getByRole('heading', { name: 'Наш шорт-лист' }),
-    ).toBeInTheDocument();
+    expect(scope.getByRole('heading', { name: 'Наш шорт-лист' })).toBeInTheDocument();
     const summary = scope.getByLabelText('Коротко о шорт-листе');
-    expect(within(summary).getByText('126')).toBeInTheDocument();
-    expect(within(summary).getByText('75')).toBeInTheDocument();
-    expect(within(summary).getByText('23')).toBeInTheDocument();
-    expect(within(summary).getByText('28')).toBeInTheDocument();
+    expect(within(summary).getByText('100')).toBeInTheDocument();
+    expect(within(summary).getByText('66')).toBeInTheDocument();
+    expect(within(summary).getByText('16')).toBeInTheDocument();
+    expect(within(summary).getByText('18')).toBeInTheDocument();
 
     for (const item of SHORTLIST_ITEMS) {
       expect(scope.getByRole('heading', { name: item.nameRu })).toBeInTheDocument();
@@ -27,11 +25,12 @@ describe('Шорт-лист вечеринки', () => {
     expect(scope.queryByText('Айриш кофе')).not.toBeInTheDocument();
     expect(scope.queryByText('Пиклбэк')).not.toBeInTheDocument();
     expect(scope.queryByText(/девоч|мальчик/i)).not.toBeInTheDocument();
-    for (const label of ['Фруктовый', 'Ягодный', 'Травяной', 'Пряный', 'Горький']) {
+    for (const label of ['Цитрусовый', 'Фруктовый', 'Травяной', 'Пряный', 'Горький']) {
       expect(scope.getByText(label)).toBeInTheDocument();
     }
-    expect(scope.getByText(/Простой хайбол вместо Айриш кофе/)).toBeInTheDocument();
-    expect(scope.getByRole('heading', { name: 'Куда уходит весь алкоголь' })).toBeInTheDocument();
+    expect(scope.getAllByText(/Простой хайбол без карточки IBA/)).toHaveLength(2);
+    expect(scope.getByText('Блю Лагун')).toBeInTheDocument();
+    expect(scope.getByRole('heading', { name: 'Куда уходит алкоголь' })).toBeInTheDocument();
 
     const images = scope.getAllByRole('img');
     expect(images).toHaveLength(SHORTLIST_ITEMS.length);
@@ -42,6 +41,10 @@ describe('Шорт-лист вечеринки', () => {
       'src',
       './images/shortlist/whiskey-cola.webp',
     );
+    expect(scope.getByAltText('Коктейль Блю Лагун')).toHaveAttribute(
+      'src',
+      './images/shortlist/blue-lagoon.jpg',
+    );
 
     await user.click(
       scope.getByRole('button', { name: 'Открыть рецепт из шорт-листа «Негрони»' }),
@@ -50,7 +53,7 @@ describe('Шорт-лист вечеринки', () => {
     expect(within(dialog).getByText('30 мл джина')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Закрыть рецепт' }));
     expect(
-      scope.getByRole('button', { name: 'Открыть рецепт из шорт-листа «Ягер-тоник»' }),
+      scope.getByRole('button', { name: 'Открыть рецепт из шорт-листа «Камикадзе»' }),
     ).toBeInTheDocument();
   });
 
@@ -98,10 +101,11 @@ describe('Шорт-лист вечеринки', () => {
     const panel = within(document.getElementById('shortlist-shopping') as HTMLElement);
     expect(panel.getByRole('heading', { name: 'Алкоголь' })).toBeInTheDocument();
     expect(panel.getByRole('heading', { name: 'Соки и напитки' })).toBeInTheDocument();
-    expect(panel.getByRole('heading', { name: 'Фрукты, лёд и мелочи' })).toBeInTheDocument();
+    expect(panel.getByRole('heading', { name: 'Фрукты и лёд' })).toBeInTheDocument();
     for (const item of SHORTLIST_SHOPPING) {
+      const escaped = item.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       expect(
-        panel.getByRole('checkbox', { name: new RegExp(item.label) }),
+        panel.getByRole('checkbox', { name: new RegExp(escaped) }),
       ).toBeInTheDocument();
     }
   });

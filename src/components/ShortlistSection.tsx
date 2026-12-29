@@ -2,7 +2,14 @@ import { ArrowUpRight, Martini, Scale } from 'lucide-react';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { RECIPE_BY_ID } from '../data/recipes';
-import { SHORTLIST_BOTTLES, SHORTLIST_ITEMS } from '../data/shortlist';
+import {
+  SHORTLIST_BOTTLES,
+  SHORTLIST_ITEMS,
+  SHORTLIST_LONG_SERVINGS,
+  SHORTLIST_NEGRONI_SERVINGS,
+  SHORTLIST_SHOT_SERVINGS,
+  SHORTLIST_TOTAL_SERVINGS,
+} from '../data/shortlist';
 import type { ShortlistItem } from '../data/shortlist';
 import { formatNumber } from '../lib/calculators';
 import type { Recipe } from '../types';
@@ -82,16 +89,10 @@ export function ShortlistSection({
   onResetShopping,
   onOpenRecipe,
 }: ShortlistSectionProps) {
-  const totalServings = SHORTLIST_ITEMS.reduce((sum, item) => sum + item.servings, 0);
-  const longServings = SHORTLIST_ITEMS.filter(
-    (item) => item.role === 'fruity' || item.role === 'spiced',
-  ).reduce((sum, item) => sum + item.servings, 0);
-  const negroniItem = SHORTLIST_ITEMS.find((item) => item.id === 'shortlist-negroni');
-  const negroniServings = negroniItem?.servings ?? 0;
-  const shotServings = SHORTLIST_ITEMS.filter((item) => item.role === 'shot').reduce(
-    (sum, item) => sum + item.servings,
-    0,
-  );
+  const totalServings = SHORTLIST_TOTAL_SERVINGS;
+  const longServings = SHORTLIST_LONG_SERVINGS;
+  const negroniServings = SHORTLIST_NEGRONI_SERVINGS;
+  const shotServings = SHORTLIST_SHOT_SERVINGS;
   const usedTotal = SHORTLIST_BOTTLES.reduce((sum, bottle) => sum + bottle.usedMl, 0);
   const stockTotal = SHORTLIST_BOTTLES.reduce((sum, bottle) => sum + bottle.totalMl, 0);
   const buyTotal = SHORTLIST_BOTTLES.filter((bottle) => bottle.source === 'buy').reduce(
@@ -112,9 +113,10 @@ export function ShortlistSection({
               Наш <em>шорт-лист</em>
             </h2>
             <p>
-              Готовый набор под всю полку: четыре лонга, Негрони для ценителей и два шота.
-              Алкоголь докупаем только на Негрони: Кампари и красный сладкий вермут. Остальные
-              рецепты открываются в карточках, а виски-кола — простой микс без карточки IBA.
+              Актуальный набор под план 10 гостей × 10 напитков: четыре лонга, Негрони и два
+              шота. Из алкоголя докупаем только Кампари — красный вермут, трипл-сек, Блю Кюрасао
+              и остальное уже есть на полке. Блю Лагун и виски-кола — простые миксы без карточек
+              IBA, остальные рецепты открываются по кнопке.
             </p>
           </div>
           <div className="shortlist-summary" aria-label="Коротко о шорт-листе">
@@ -128,7 +130,7 @@ export function ShortlistSection({
             </div>
             <div className="shortlist-stat">
               <b>{negroniServings}</b>
-              <span>Негрони для ценителей</span>
+              <span>Негрони</span>
             </div>
             <div className="shortlist-stat">
               <b>{shotServings}</b>
@@ -150,10 +152,11 @@ export function ShortlistSection({
             </span>
             <div>
               <span className="calc-card__kicker">Баланс бутылок</span>
-              <h3>Куда уходит весь алкоголь</h3>
+              <h3>Куда уходит алкоголь</h3>
               <p>
-                Полка и покупка к Негрони сходятся почти без остатка. Бутылки Кампари и
-                вермута считаем по 0,7 л — если взять литровые, останется больше.
+                Шорт-лист рассчитан на 100 порций под текущий план — нового запаса хватает с
+                большим избытком, поэтому часть бутылок остаётся в баре. Кампари считаем
+                бутылкой 0,5 л: если взять 0,7 л, останется на 200 мл больше.
               </p>
             </div>
           </div>
@@ -169,7 +172,11 @@ export function ShortlistSection({
                   <div className="balance-item__top">
                     <b>{bottle.name}</b>
                     <span className="balance-item__badge">
-                      {bottle.source === 'buy' ? 'купить' : 'из запаса'}
+                      {bottle.source === 'buy'
+                        ? 'купить'
+                        : bottle.usedMl === 0
+                          ? 'в запасе'
+                          : 'из запаса'}
                     </span>
                   </div>
                   <div className="balance-item__bar" aria-hidden="true">
@@ -189,8 +196,7 @@ export function ShortlistSection({
           <p className="shortlist-balance__total">
             Итого в деле <b>{formatNumber(usedTotal)}</b> из {formatNumber(stockTotal)} мл
             (из них {formatNumber(buyTotal)} мл — покупка). Остаётся{' '}
-            <b>{formatNumber(stockTotal - usedTotal)} мл</b>: по 10 мл джина, Кампари и
-            вермута.
+            <b>{formatNumber(stockTotal - usedTotal)} мл</b> — запас остаётся в баре.
           </p>
         </div>
 
